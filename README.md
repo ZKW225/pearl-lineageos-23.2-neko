@@ -178,6 +178,9 @@ generated for this snapshot.
 
 ## Releases and artifacts
 
+Published release (2026-12-29):
+<https://github.com/ZKW225/pearl-lineageos-23.2-neko/releases/tag/v23.2-pearl-neko-20261228>
+
 Large binaries are intentionally excluded from Git. The recommended release is
 a single **fastboot line-flash package** assembled from the verified images:
 

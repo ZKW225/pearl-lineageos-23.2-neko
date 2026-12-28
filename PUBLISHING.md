@@ -23,7 +23,14 @@ Visibility can be changed in the repository's Settings → General → Danger zo
 Do not commit local signing keys, keyboxes, APKs, logs, or build outputs;
 `.gitignore` excludes the common cases.
 
-## Suggested release
+## Published release (v23.2-pearl-neko-20261228)
+
+Published on 2026-12-29:
+<https://github.com/ZKW225/pearl-lineageos-23.2-neko/releases/tag/v23.2-pearl-neko-20261228>
+
+The release has three assets (fastboot archive, base Recovery OTA, and
+`SHA256SUMS`). GitHub's recorded asset digests match the SHA-256 values in
+`release/SHA256SUMS`.
 
 Large binaries are intentionally not in Git. The recommended release is one
 combined fastboot line-flash package, which fits under GitHub's 2 GB per-file
@@ -46,20 +53,19 @@ The release folder intentionally contains only these two assets (plus
 separately; they are inside the fastboot package, and per-image hashes are in
 `release/fastboot/SHA256SUMS`.
 
-Upload the `.tar.xz`, the base Recovery OTA, and `SHA256SUMS`, state the archive
-SHA-256 in the release notes, and tag the release (for example
-`v23.2-pearl-neko-20261228`). See `release/README.md` for hashes and flashing
-notes, and `release/fastboot/` for the package scripts and README.
+The `.tar.xz`, the base Recovery OTA, and `SHA256SUMS` are attached to the
+`v23.2-pearl-neko-20261228` release. See `release/README.md` for hashes and
+flashing notes, and `release/fastboot/` for the package scripts and README.
 
 Release assets are staged locally in
 `~/android/pearl-lineageos-23.2-neko-release/`.
 
-Before publishing a release:
+Release checklist (completed for this release):
 
 1. Confirm the ROM/vendor-blob redistribution terms you are relying on.
 2. Confirm that GPL-3.0 is the license you want for the repository.
 3. Review `README.md`, `NOTICE.md`, and `porting/TEST-RECORD.md` for accuracy.
 4. Check that no device serial, personal path, keybox, signing key, or
    third-party APK is present.
-5. Tag the release (for example `v23.2-pearl-neko-20261228`) and attach the
-   fastboot archive, the base Recovery OTA, and checksums.
+5. Tag the release (`v23.2-pearl-neko-20261228`) and attach the fastboot
+   archive, the base Recovery OTA, and checksums.

@@ -431,3 +431,18 @@ the built package. Flash log: `porting/fastboot-flash-test-20261229.txt`.
 - Implication for `--clean`: the automatic recovery entry works on this device,
   but the Factory data reset and reboot must be done manually in the recovery
   UI; recovery ADB is not pre-authorized.
+
+### GitHub release published (2026-12-29)
+
+- Repository: <https://github.com/ZKW225/pearl-lineageos-23.2-neko> (public).
+- Release: `v23.2-pearl-neko-20261228`
+  (<https://github.com/ZKW225/pearl-lineageos-23.2-neko/releases/tag/v23.2-pearl-neko-20261228>).
+- Assets: `pearl-lineageos-23.2-neko-fastboot-20261228.tar.xz`
+  (1,603,790,428 bytes), `lineage-23.2-20261226-UNOFFICIAL-pearl.zip`
+  (1,852,312,960 bytes), and `SHA256SUMS`.
+- GitHub release asset `digest` values matched the recorded SHA-256 sums in
+  `release/SHA256SUMS`; the downloaded `SHA256SUMS` matched the local file
+  byte-for-byte.
+- Commits are authored by `ZKW225` with `DSH Build` as committer and
+  `Co-authored-by`; DSH is also listed in `CONTRIBUTORS.md` (the auto-generated
+  GitHub contributor graph only lists GitHub accounts, so it shows `ZKW225`).

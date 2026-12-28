@@ -5,6 +5,9 @@ repository in `~/android/pearl-lineageos-23.2-neko-release/` on the build host.
 This file records the recommended assets, their SHA-256 sums, and flashing
 notes.
 
+Published release:
+<https://github.com/ZKW225/pearl-lineageos-23.2-neko/releases/tag/v23.2-pearl-neko-20261228>
+
 ## Recommended release: one fastboot line-flash package
 
 | Asset | Size | SHA-256 |
