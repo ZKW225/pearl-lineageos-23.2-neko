@@ -43,6 +43,9 @@ Final patched build **23.2-20261226-UNOFFICIAL-pearl** plus the
   `platform_compat`; runtime environment was not directly readable via ADB.
 - Camera, audio, fingerprint, and calls were user-verified on 2026-12-27.
 - Flashlight tile was user-verified to turn on the LED on 2026-12-28.
+- Combined fastboot package keep-data script (`./flash_all.sh`) was run
+  end-to-end on 2026-12-29: all images flashed, the device booted with data
+  preserved, and the flashlight tile toggled the LED on/off after reboot.
 - SIM1 registers on 5G NR_SA; IMS data-call/VoLTE and mobile-data behavior are
   not fully verified (IMS `SETUP_DATA_CALL` retries were observed).
 
@@ -198,10 +201,13 @@ The package scripts and README are tracked in
 flashing notes, and the reasons the fastboot images differ byte-wise from the
 Recovery OTA payload are documented in [`release/README.md`](release/README.md).
 
-> Status note: the 20261226 base images and the 20261228 flashlight
-> `system_ext.img` were each flashed and verified on the device. The combined
-> package is an assembly of those verified artifacts; its one-shot flash script
-> has not yet been run end-to-end on the device.
+> Status note (2026-12-29): the combined fastboot package's keep-data
+> `flash_all.sh` was executed end-to-end on the device: all images flashed,
+> the device booted with data preserved (same app count and `/sdcard`
+> contents), and the flashlight tile toggled the LED on/off after reboot. The
+> `--clean` mode has not been run as one shot; its separate
+> `erase userdata/metadata` + recovery Factory data reset steps were verified
+> earlier.
 
 ## Documentation
 

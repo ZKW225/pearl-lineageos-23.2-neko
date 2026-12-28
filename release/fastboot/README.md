@@ -128,6 +128,7 @@ fastboot reboot recovery
 - 仅执行 `fastboot erase userdata` / `fastboot erase metadata` 不会格式化分区。在验证过的设备上，需要在 Lineage recovery 里执行 **Factory data reset** 才能正常首次启动；`--clean` 最后会重启到 recovery，需要你手动确认格式化。
 - 部分 bootloader 不支持 `fastboot reboot recovery`。如果手机没有进入 recovery，请手动进入（Redmi 机型通常为关机后按住 **音量上 + 电源**）再选择 Factory data reset。
 - 本包不包含基带/固件分区，假设设备已有兼容的 stock 固件。已在此前验证过的 HyperOS `OS3.0.3.0.VLHCNXM` 设备上刷入并启动成功。
+- 本机 GPT 上不存在 `vbmeta_system`/`vbmeta_vendor` 物理分区；脚本会打印警告并跳过，顶层 `vbmeta`（flags=3）可正常启动。
 - 刷写过程中不要拔线，刷完后不要重新锁定 bootloader。
 - 如果刷机后无法启动：重新进入 fastboot，先恢复官方固件，再重试本包。
 - 如果启动后设置里的版本日期显示 `20261226`，这是正常的；手电筒修复在 `system_ext` 中。
@@ -135,7 +136,12 @@ fastboot reboot recovery
 ## 验证状态
 
 - 基础 20261226 Neko 构建、以及 20261228 `system_ext` 手电筒修复，均已在实机分别刷入并验证启动/功能。
-- 本线刷包是将上述已验证镜像合并打包；**一键脚本尚未在这台设备上完整执行过**。如遇脚本/设备状态问题，请按上面的手动命令，或参考仓库中的 `porting/TEST-RECORD.md` 排查。
+- **2026-12-29：保留数据模式的一键脚本已在本机完整执行并验证通过。**
+  - `./flash_all.sh` 返回 0（约 132 秒）；`boot`、`vendor_boot`、`dtbo`、`vbmeta` 及 7 个逻辑分区全部刷入成功；`vbmeta_system`/`vbmeta_vendor` 因设备 GPT 无此分区而按预期给出警告并跳过。
+  - 重启后 `sys.boot_completed=1`，版本仍为 `23.2-20261226-UNOFFICIAL-pearl`，槽位 `a`；用户数据完整保留（应用数量、`android_id`、`/sdcard` 内容保持一致）。
+  - 手电筒仓库开机自动加载；点击控制中心磁贴后状态变为 `Binary(enabled=true)`，再次点击恢复 `Binary(enabled=false)`，崩溃日志为空。
+- **清空数据模式 `--clean` 尚未整包执行过**：此前验证的是分步 `erase userdata/metadata` + Lineage recovery **Factory data reset** 流程；`--clean` 把这组步骤合并到脚本中。首次从 stock 或其他 ROM 安装时，请按脚本提示在 recovery 中执行 Factory data reset。
+- 如遇脚本/设备状态问题，请按上面的手动命令，或参考仓库中的 `porting/TEST-RECORD.md` 排查。
 
 ## English summary
 

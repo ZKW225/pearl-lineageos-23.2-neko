@@ -1,0 +1,110 @@
+
+=== Checking fastboot device ===
+Device product: pearl
+
+=== 1/3 Flashing bootloader-stage images ===
+  - flashing boot
+Sending 'boot_a' (65536 KB)                        OKAY [  1.675s]
+Writing 'boot_a'                                   OKAY [  0.145s]
+Finished. Total time: 1.878s
+  - flashing vendor_boot
+Sending 'vendor_boot_a' (65536 KB)                 OKAY [  1.683s]
+Writing 'vendor_boot_a'                            OKAY [  0.148s]
+Finished. Total time: 1.889s
+  - flashing dtbo
+Sending 'dtbo_a' (32768 KB)                        OKAY [  0.860s]
+Writing 'dtbo_a'                                   OKAY [  0.077s]
+Finished. Total time: 0.995s
+  - flashing vbmeta
+Sending 'vbmeta_a' (64 KB)                         OKAY [  0.012s]
+Writing 'vbmeta_a'                                 OKAY [  0.020s]
+Finished. Total time: 0.091s
+  - flashing vbmeta_system (optional chain partition)
+Warning: skip copying vbmeta_system image avb footer (vbmeta_system partition size: 0, vbmeta_system image size: 65536).
+Sending 'vbmeta_system' (64 KB)                    OKAY [  0.012s]
+Writing 'vbmeta_system'                            FAILED (remote: 'partition does not exist')
+fastboot: error: Command failed
+    WARNING: vbmeta_system was not flashed (partition may not exist on this device). Continuing.
+  - flashing vbmeta_vendor (optional chain partition)
+Warning: skip copying vbmeta_vendor image avb footer (vbmeta_vendor partition size: 0, vbmeta_vendor image size: 65536).
+Sending 'vbmeta_vendor' (64 KB)                    OKAY [  0.013s]
+Writing 'vbmeta_vendor'                            FAILED (remote: 'partition does not exist')
+fastboot: error: Command failed
+    WARNING: vbmeta_vendor was not flashed (partition may not exist on this device). Continuing.
+
+=== 2/3 Rebooting into fastbootd ===
+Rebooting into fastboot                            OKAY [  0.010s]
+< waiting for any device >
+Finished. Total time: 15.043s
+
+=== 3/3 Resetting super and flashing logical partitions ===
+Sending 'super' (392 KB)                           OKAY [  0.011s]
+Writing 'super'                                    OKAY [  0.015s]
+Finished. Total time: 0.041s
+  - flashing system
+Resizing 'system_a'                                OKAY [  0.004s]
+Sending sparse 'system_a' 1/5 (259004 KB)          OKAY [  6.999s]
+Writing 'system_a'                                 OKAY [  0.314s]
+Sending sparse 'system_a' 2/5 (258152 KB)          OKAY [  6.915s]
+Writing 'system_a'                                 OKAY [  0.348s]
+Sending sparse 'system_a' 3/5 (258152 KB)          OKAY [  6.963s]
+Writing 'system_a'                                 OKAY [  0.233s]
+Sending sparse 'system_a' 4/5 (258152 KB)          OKAY [  6.821s]
+Writing 'system_a'                                 OKAY [  0.250s]
+Sending sparse 'system_a' 5/5 (159096 KB)          OKAY [  4.238s]
+Writing 'system_a'                                 OKAY [  0.158s]
+Finished. Total time: 33.251s
+  - flashing system_ext
+Resizing 'system_ext_a'                            OKAY [  0.004s]
+Sending sparse 'system_ext_a' 1/2 (259288 KB)      OKAY [  6.818s]
+Writing 'system_ext_a'                             OKAY [  0.314s]
+Sending sparse 'system_ext_a' 2/2 (191760 KB)      OKAY [  5.075s]
+Writing 'system_ext_a'                             OKAY [  0.188s]
+Finished. Total time: 12.404s
+  - flashing product
+Resizing 'product_a'                               OKAY [  0.002s]
+Sending sparse 'product_a' 1/2 (258420 KB)         OKAY [  6.843s]
+Writing 'product_a'                                OKAY [  0.425s]
+Sending sparse 'product_a' 2/2 (246408 KB)         OKAY [  6.612s]
+Writing 'product_a'                                OKAY [  0.271s]
+Finished. Total time: 14.160s
+  - flashing vendor
+Resizing 'vendor_a'                                OKAY [  0.004s]
+Sending sparse 'vendor_a' 1/7 (262140 KB)          OKAY [  6.935s]
+Writing 'vendor_a'                                 OKAY [  0.385s]
+Sending sparse 'vendor_a' 2/7 (262140 KB)          OKAY [  6.989s]
+Writing 'vendor_a'                                 OKAY [  0.291s]
+Sending sparse 'vendor_a' 3/7 (262140 KB)          OKAY [  6.997s]
+Writing 'vendor_a'                                 OKAY [  0.338s]
+Sending sparse 'vendor_a' 4/7 (262140 KB)          OKAY [  7.051s]
+Writing 'vendor_a'                                 OKAY [  0.276s]
+Sending sparse 'vendor_a' 5/7 (262140 KB)          OKAY [  6.893s]
+Writing 'vendor_a'                                 OKAY [  0.298s]
+Sending sparse 'vendor_a' 6/7 (262140 KB)          OKAY [  7.111s]
+Writing 'vendor_a'                                 OKAY [  0.241s]
+Sending sparse 'vendor_a' 7/7 (240876 KB)          OKAY [  6.410s]
+Writing 'vendor_a'                                 OKAY [  0.306s]
+Finished. Total time: 50.539s
+  - flashing odm
+Resizing 'odm_a'                                   OKAY [  0.003s]
+Sending 'odm_a' (680 KB)                           OKAY [  0.022s]
+Writing 'odm_a'                                    OKAY [  0.117s]
+Finished. Total time: 0.149s
+  - flashing vendor_dlkm
+Resizing 'vendor_dlkm_a'                           OKAY [  0.003s]
+Sending 'vendor_dlkm_a' (28432 KB)                 OKAY [  0.758s]
+Writing 'vendor_dlkm_a'                            OKAY [  0.132s]
+Finished. Total time: 0.902s
+  - flashing odm_dlkm
+Resizing 'odm_dlkm_a'                              OKAY [  0.004s]
+Sending 'odm_dlkm_a' (340 KB)                      OKAY [  0.011s]
+Writing 'odm_dlkm_a'                               OKAY [  0.118s]
+Finished. Total time: 0.140s
+
+User data was NOT erased.
+If you are coming from stock or another ROM, you must wipe data:
+  reboot to Lineage recovery and choose 'Factory data reset'.
+Rebooting                                          OKAY [  0.000s]
+Finished. Total time: 0.050s
+
+=== Done ===

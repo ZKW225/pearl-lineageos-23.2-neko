@@ -9,7 +9,7 @@ notes.
 
 | Asset | Size | SHA-256 |
 |---|---:|---|
-| `pearl-lineageos-23.2-neko-fastboot-20261228.tar.xz` | 1.60 GB | `e4afdf27ece2f23bab858a641c764a6c44f5a85a5d41dbed853e8b0ef5c3bd0d` |
+| `pearl-lineageos-23.2-neko-fastboot-20261228.tar.xz` | 1.60 GB | `d109d4b64cd5f65f4a753ff04c9b98c77d250234cdfc7caa0299663920c15db3` |
 
 This single archive contains:
 
@@ -32,7 +32,7 @@ Verify the downloaded archive before extracting:
 
 ```bash
 sha256sum pearl-lineageos-23.2-neko-fastboot-20261228.tar.xz
-# expected: e4afdf27ece2f23bab858a641c764a6c44f5a85a5d41dbed853e8b0ef5c3bd0d
+# expected: d109d4b64cd5f65f4a753ff04c9b98c77d250234cdfc7caa0299663920c15db3
 ```
 
 ## Optional alternative: Recovery OTA
@@ -79,10 +79,15 @@ verified as a whole.
   metadata but **does not** erase `userdata`/`metadata`. `fastboot erase` alone
   does not format them; a clean install needs Factory data reset in Lineage
   recovery.
-- The 20261226 base images and the 20261228 `system_ext` were each flashed and
-  verified on the device. The combined package is an assembly of those verified
-  artifacts; its one-shot flash script has not yet been run end-to-end on the
-  device.
+- **Verified 2026-12-29:** the combined fastboot package's keep-data
+  `flash_all.sh` was executed end-to-end on the device (`FLASH_RC=0`, ~132 s):
+  all images flashed except the absent `vbmeta_system`/`vbmeta_vendor`
+  (skipped with a warning as designed), the device booted to
+  `sys.boot_completed=1`, user data was preserved (same app count,
+  `android_id`, and `/sdcard` contents), and the flashlight tile toggled the
+  LED on/off after reboot. The `--clean` mode has not been run as one shot; its
+  separate `erase userdata/metadata` + recovery Factory data reset steps were
+  verified earlier.
 
 ## Redistribution
 
