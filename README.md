@@ -9,6 +9,7 @@ or a collection of proprietary device blobs. It contains the deltas, scripts,
 manifests, and test records used for this port.
 
 Repository: <https://github.com/ZKW225/pearl-lineageos-23.2-neko>
+Releases: <https://github.com/ZKW225/pearl-lineageos-23.2-neko/releases>
 
 > Status: personal/experimental bring-up. Test results below are for one device
 > and one build combination. Read the known limitations before flashing.
