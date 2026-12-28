@@ -1,0 +1,27 @@
+diff --git a/sepolicy/vendor/typec_compat.te b/sepolicy/vendor/typec_compat.te
+new file mode 100644
+index 0000000..27d8807
+--- /dev/null
++++ b/sepolicy/vendor/typec_compat.te
+@@ -0,0 +1,21 @@
++# Android 16 (VendorApiLevel 202604) labels /sys/class/typec as sysfs_typec.
++# MTK vendor policy previously labeled this class directory as
++# sysfs_usb_nonplat. Keep sysfs_usb_nonplat for the remaining MTK USB paths,
++# but mirror the existing type-c class-directory access on sysfs_typec.
++
++r_dir_file(vendor_batterysecret, sysfs_typec)
++allow vendor_batterysecret sysfs_typec:file rw_file_perms;
++
++allow meta_tst sysfs_typec:file rw_file_perms;
++allow meta_tst sysfs_typec:dir search;
++
++r_dir_file(mtk_hal_usb, sysfs_typec)
++allow mtk_hal_usb sysfs_typec:file w_file_perms;
++
++allow vold sysfs_typec:file w_file_perms;
++
++allow factory sysfs_typec:file r_file_perms;
++allow factory sysfs_typec:dir r_dir_perms;
++
++allow em_app sysfs_typec:dir search;
++allow em_app sysfs_typec:file rw_file_perms;

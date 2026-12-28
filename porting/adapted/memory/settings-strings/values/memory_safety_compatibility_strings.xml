@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Manage applications, individual application info screen, switch that selects the more
+         compatible allocator for an app. -->
+    <string name="memory_safety_compatibility_title">Memory safety compatibility mode</string>
+    <string name="memory_safety_compatibility_summary">Uses a more compatible memory allocator for apps with memory defects or specialized code protection. This may reduce detection of some memory errors.</string>
+    <string name="memory_safety_compatibility_warning_title">Turn on compatibility mode?</string>
+    <string name="memory_safety_compatibility_warning_message">%1$s may handle payments or financial data. This mode may reduce detection of some memory errors and could pose a serious security risk if the app is untrusted. Only turn it on when the app is from a trusted source and cannot run normally.</string>
+    <string name="memory_safety_compatibility_enable_anyway">Turn on anyway</string>
+</resources>

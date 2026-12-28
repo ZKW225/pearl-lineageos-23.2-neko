@@ -1,0 +1,91 @@
+diff --git a/common/private/appdomain.te b/common/private/appdomain.te
+index 72760a6..de66073 100644
+--- a/common/private/appdomain.te
++++ b/common/private/appdomain.te
+@@ -1 +1,2 @@
+ get_prop(appdomain, vendor_persist_camera_prop)
++get_prop(appdomain, nhoverride_prop)
+
+diff --git a/common/private/property.te b/common/private/property.te
+index 1829933..4095e65 100644
+--- a/common/private/property.te
++++ b/common/private/property.te
+@@ -10,3 +10,6 @@ system_internal_prop(custom_version_prop)
+ 
+ # Recovery update
+ system_internal_prop(recovery_update_prop)
++
++# nhoverride global state
++system_public_prop(nhoverride_prop)
+
+diff --git a/common/private/property_contexts b/common/private/property_contexts
+index a9e6262..e738d0d 100644
+--- a/common/private/property_contexts
++++ b/common/private/property_contexts
+@@ -17,6 +17,8 @@ ro.lineage.version                     u:object_r:custom_version_prop:s0
+ ro.lineage.display.version             u:object_r:custom_version_prop:s0
+ ro.lineage.build.version               u:object_r:custom_version_prop:s0
+ ro.lineage.releasetype                 u:object_r:custom_version_prop:s0
++ro.lineage.device                      u:object_r:custom_version_prop:s0 exact string
++sys.lineage_settings_system_version    u:object_r:custom_version_prop:s0 exact string
+ 
+ # NFC
+ persist.vendor.nfc.config_file_name    u:object_r:vendor_persist_nfc_prop:s0 exact string
+@@ -40,6 +42,9 @@ persist.vendor.recovery_update         u:object_r:recovery_update_prop:s0
+ # xtra-daemon control
+ persist.sys.xtra-daemon.enabled        u:object_r:xtra_control_prop:s0 exact bool
+ 
++# nhoverride global state
++persist.sys.nhoverride                 u:object_r:nhoverride_prop:s0 exact bool
++
+ # Screen mirroring disablement
+ persist.sysui.disable_mirroring_confirmation_dialog u:object_r:hdmi_config_prop:s0
+ 
+
+diff --git a/common/private/shell.te b/common/private/shell.te
+index 680ff78..89a5440 100644
+--- a/common/private/shell.te
++++ b/common/private/shell.te
+@@ -1 +1,2 @@
+ get_prop(shell, custom_version_prop)
++get_prop(shell, nhoverride_prop)
+
+diff --git a/common/private/init.te b/common/private/init.te
+new file mode 100644
+index 0000000..145008f
+--- /dev/null
++++ b/common/private/init.te
+@@ -0,0 +1,2 @@
++# Allow init to parse relabeled init rc fragments under /system_ext/etc/init and /vendor/etc/init.
++allow init lineage_permission_file:file r_file_perms;
+
+
+diff --git a/common/private/keystore.te b/common/private/keystore.te
+new file mode 100644
+index 0000000..265ae73
+--- /dev/null
++++ b/common/private/keystore.te
+@@ -0,0 +1,4 @@
++# TEE soft debug support in keystore2:
++# - Read user-provided keybox XML and runtime config from /data/adbroot.
++allow keystore adbroot_data_file:dir search;
++allow keystore adbroot_data_file:file r_file_perms;
+
+
+diff --git a/common/private/tee_soft_emulate_app_access.te b/common/private/tee_soft_emulate_app_access.te
+new file mode 100644
+index 0000000..577b81b
+--- /dev/null
++++ b/common/private/tee_soft_emulate_app_access.te
+@@ -0,0 +1,9 @@
++# TEE soft emulate runtime files under /data/adbroot.
++allow platform_app adbroot_data_file:dir create_dir_perms;
++allow platform_app adbroot_data_file:file create_file_perms;
++allow system_app adbroot_data_file:dir create_dir_perms;
++allow system_app adbroot_data_file:file create_file_perms;
++
++# Keep nhoverride global switch in sync with TEE soft emulate toggle.
++set_prop(platform_app, nhoverride_prop)
++set_prop(system_app, nhoverride_prop)
+
+

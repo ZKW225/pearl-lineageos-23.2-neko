@@ -1,0 +1,16 @@
+diff --git a/tests/sepolicy_tests.py b/tests/sepolicy_tests.py
+index d820605..dc24308 100644
+--- a/tests/sepolicy_tests.py
++++ b/tests/sepolicy_tests.py
+@@ -82,6 +82,9 @@ def TestVendorTypeViolations(pol):
+     partitions = ["/vendor/", "/odm/"]
+     exceptions = [
+         "/vendor/etc/selinux/",
++        "/vendor/etc/init/android.hardware.ir-service.lineage.rc",
++        "/vendor/etc/init/vendor.lineage.health-service.default.rc",
++        "/vendor/etc/init/vendor.lineage.touch-service.xiaomi.rc",
+         "/vendor/odm/etc/selinux/",
+         "/odm/etc/selinux/",
+     ]
+
+

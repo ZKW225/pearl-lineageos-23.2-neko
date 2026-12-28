@@ -1,0 +1,45 @@
+diff --git a/res/values-zh-rCN/lineage_hide_strings.xml b/res/values-zh-rCN/lineage_hide_strings.xml
+new file mode 100644
+index 00000000000..033d6214b08
+--- /dev/null
++++ b/res/values-zh-rCN/lineage_hide_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="lineage_visibility_block_title">"阻止检测 LineageOS 应用"</string>
++    <string name="lineage_visibility_block_summary">"在运行时向此应用隐藏 LineageOS 应用"</string>
++    <string name="play_store_install_spoof_title">"伪装为Play商店安装"</string>
++    <string name="play_store_install_spoof_summary">"请确保软件包确实来自官方"</string>
++</resources>
+diff --git a/res/values-zh-rTW/lineage_hide_strings.xml b/res/values-zh-rTW/lineage_hide_strings.xml
+new file mode 100644
+index 00000000000..97355825c13
+--- /dev/null
++++ b/res/values-zh-rTW/lineage_hide_strings.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="play_store_install_spoof_title">"偽裝為 Play 商店安裝"</string>
++    <string name="play_store_install_spoof_summary">"請確認套件確實來自官方來源"</string>
++</resources>
+diff --git a/res/values/lineage_hide_strings.xml b/res/values/lineage_hide_strings.xml
+new file mode 100644
+index 00000000000..0933dc5134f
+--- /dev/null
++++ b/res/values/lineage_hide_strings.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <!-- Manage applications, individual application info screen, switch title to hide LineageOS apps
++         from this third-party app at runtime. -->
++    <string name="lineage_visibility_block_title">Block LineageOS Apps detection</string>
++    <!-- Manage applications, individual application info screen, switch summary for runtime package
++         visibility filtering. -->
++    <string name="lineage_visibility_block_summary">Hide LineageOS apps from this app at runtime</string>
++    <!-- Manage applications, individual application info screen, switch title to spoof install
++         source as Google Play for this app. -->
++    <string name="play_store_install_spoof_title">Spoof as installed from Play Store</string>
++    <!-- Manage applications, individual application info screen, switch summary warning for install
++         source spoofing. -->
++    <string name="play_store_install_spoof_summary">Please ensure the package is actually from an official source</string>
++</resources>

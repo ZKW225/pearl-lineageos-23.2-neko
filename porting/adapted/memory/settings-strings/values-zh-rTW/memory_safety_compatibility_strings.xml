@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="memory_safety_compatibility_title">"記憶體安全寬容模式"</string>
+    <string name="memory_safety_compatibility_summary">"開啟後改用相容性更高的記憶體配置器，對存在記憶體缺陷或採用特殊程式碼保護的軟體更友善。可能降低部分記憶體錯誤的偵測能力。"</string>
+    <string name="memory_safety_compatibility_warning_title">"確認開啟寬容模式？"</string>
+    <string name="memory_safety_compatibility_warning_message">"%1$s 可能涉及付款或金融服務。此模式可能降低部分記憶體錯誤的偵測能力；若應用程式來源不可信，可能帶來嚴重安全風險。僅在確認來源可靠且應用程式無法正常執行時開啟。"</string>
+    <string name="memory_safety_compatibility_enable_anyway">"仍要開啟"</string>
+</resources>

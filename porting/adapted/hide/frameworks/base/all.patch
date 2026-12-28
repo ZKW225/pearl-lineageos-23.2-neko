@@ -1,0 +1,696 @@
+diff --git a/cmds/idmap2/idmap2d/Idmap2Service.cpp b/cmds/idmap2/idmap2d/Idmap2Service.cpp
+index ee2656edf542..7f3a45333104 100644
+--- a/cmds/idmap2/idmap2d/Idmap2Service.cpp
++++ b/cmds/idmap2/idmap2d/Idmap2Service.cpp
+@@ -62,7 +62,7 @@ using PolicyBitmask = android::ResTable_overlayable_policy_header::PolicyBitmask
+ namespace {
+ 
+ constexpr std::string_view kFrameworkPath = "/system/framework/framework-res.apk";
+-constexpr std::string_view kLineagePath = "/system/framework/org.lineageos.platform-res.apk";
++const std::string kLineagePath = std::string("/system/framework/") + "org.system." + "platform-res.apk";
+ 
+ Status ok() {
+   return Status::ok();
+diff --git a/core/java/android/content/res/AssetManager.java b/core/java/android/content/res/AssetManager.java
+index a500ced2ca03..5ec69cc8f540 100644
+--- a/core/java/android/content/res/AssetManager.java
++++ b/core/java/android/content/res/AssetManager.java
+@@ -84,7 +84,6 @@ public final class AssetManager implements AutoCloseable {
+     public static final String FRAMEWORK_APK_PATH = getFrameworkApkPath();
+     private static final String FRAMEWORK_APK_PATH_DEVICE = "/system/framework/framework-res.apk";
+     private static final String FRAMEWORK_APK_PATH_RAVENWOOD = "ravenwood-data/framework-res.apk";
+-    private static final String LINEAGE_APK_PATH = "/system/framework/org.lineageos.platform-res.apk";
+ 
+     private static final Object sSync = new Object();
+ 
+@@ -292,7 +291,7 @@ public final class AssetManager implements AutoCloseable {
+             for (String idmapPath : systemIdmapPaths) {
+                 apkAssets.add(ApkAssets.loadOverlayFromPath(idmapPath, ApkAssets.PROPERTY_SYSTEM));
+             }
+-            apkAssets.add(ApkAssets.loadFromPath(LINEAGE_APK_PATH, ApkAssets.PROPERTY_SYSTEM));
++            apkAssets.add(ApkAssets.loadFromPath(getLineageApkPath(), ApkAssets.PROPERTY_SYSTEM));
+ 
+             sSystemApkAssetsSet = new ArraySet<>(apkAssets);
+             sSystemApkAssets = apkAssets.toArray(new ApkAssets[0]);
+@@ -1876,4 +1875,9 @@ public final class AssetManager implements AutoCloseable {
+     private static native void nativeApplyStyleWithArray(long ptr, long themePtr,
+             @AttrRes int defStyleAttr, @StyleRes int defStyleRes,
+             long xmlParserPtr, @NonNull int[] inAttrs, int[] outData, int[] outIndices);
++
++    private static String getLineageApkPath() {
++        return "/system/framework/"
++                + "org.system." + "platform-res.apk";
++    }
+ }
+diff --git a/core/java/com/android/internal/content/om/OverlayConfig.java b/core/java/com/android/internal/content/om/OverlayConfig.java
+index 537cd0f09ef8..0571382d724d 100644
+--- a/core/java/com/android/internal/content/om/OverlayConfig.java
++++ b/core/java/com/android/internal/content/om/OverlayConfig.java
+@@ -67,6 +67,8 @@ import javax.xml.parsers.ParserConfigurationException;
+ @VisibleForTesting(visibility = VisibleForTesting.Visibility.PACKAGE)
+ public class OverlayConfig {
+     static final String TAG = "OverlayConfig";
++    private static final String LINEAGE_PLATFORM_RES_PATH = "/system/framework/"
++            + "org.system." + "platform-res.apk";
+ 
+     // The default priority of an overlay that has not been configured. Overlays with default
+     // priority have a higher precedence than configured overlays.
+@@ -539,7 +541,7 @@ public class OverlayConfig {
+ 
+         for (Map.Entry<String, String> target : new HashMap<String, String>() {{
+                 put(AssetManager.FRAMEWORK_APK_PATH, "android");
+-                put("/system/framework/org.lineageos.platform-res.apk", "lineageos.platform");
++                put(LINEAGE_PLATFORM_RES_PATH, "lineageos.platform");
+         }}.entrySet()) {
+             final String targetPath = target.getKey();
+             final String targetPackageName = target.getValue();
+diff --git a/core/jni/fd_utils.cpp b/core/jni/fd_utils.cpp
+index 74e44c76081c..d1a9d142c70d 100644
+--- a/core/jni/fd_utils.cpp
++++ b/core/jni/fd_utils.cpp
+@@ -33,6 +33,9 @@
+ #include <android-base/strings.h>
+ 
+ // Static allowlist of open paths that the zygote is allowed to keep open.
++static const char* kLineageResApkPath = "/system/framework/"
++        "org.system."
++        "platform-res.apk";
+ static const char* kPathAllowlist[] = {
+         "/dev/null",
+         "/dev/socket/zygote",
+@@ -44,7 +47,7 @@ static const char* kPathAllowlist[] = {
+         "/sys/kernel/debug/tracing/trace_marker",
+         "/sys/kernel/tracing/trace_marker",
+         "/system/framework/framework-res.apk",
+-        "/system/framework/org.lineageos.platform-res.apk",
++        kLineageResApkPath,
+         "/dev/urandom",
+         "/dev/ion",
+         "/dev/dri/renderD129", // Fixes b/31172436
+diff --git a/libs/androidfw/AssetManager.cpp b/libs/androidfw/AssetManager.cpp
+index 348a609ecfe1..4362bbc7faf2 100644
+--- a/libs/androidfw/AssetManager.cpp
++++ b/libs/androidfw/AssetManager.cpp
+@@ -63,7 +63,7 @@ static const bool kIsDebug = false;
+ static const char* kAssetsRoot = "assets";
+ static const char* kAppZipName = NULL; //"classes.jar";
+ static const char* kSystemAssets = "framework/framework-res.apk";
+-static const char* kLineageAssets = "framework/org.lineageos.platform-res.apk";
++static const char* kLineageAssets = "framework/" "org.system." "platform-res.apk";
+ static const char* kResourceCache = "resource-cache";
+ 
+ static const char* kExcludeExtension = ".EXCLUDE";
+diff --git a/services/core/java/com/android/server/pm/ComputerEngine.java b/services/core/java/com/android/server/pm/ComputerEngine.java
+index 3300f3481792..16d69760fab0 100644
+--- a/services/core/java/com/android/server/pm/ComputerEngine.java
++++ b/services/core/java/com/android/server/pm/ComputerEngine.java
+@@ -87,6 +87,7 @@ import android.content.pm.InstantAppResolveInfo;
+ import android.content.pm.InstrumentationInfo;
+ import android.content.pm.KeySet;
+ import android.content.pm.PackageInfo;
++import android.content.pm.PackageInstaller;
+ import android.content.pm.PackageManager;
+ import android.content.pm.PackageManagerInternal;
+ import android.content.pm.ParceledListSlice;
+@@ -188,6 +189,11 @@ import java.util.UUID;
+  */
+ @VisibleForTesting(visibility = VisibleForTesting.Visibility.PRIVATE)
+ public class ComputerEngine implements Computer {
++    private static final String LINEAGE_VISIBILITY_BLOCKED_PACKAGES_SETTING =
++            "lineage_visibility_blocked_packages";
++    private static final String LINEAGE_PLAY_STORE_INSTALL_SPOOF_PACKAGES_SETTING =
++            "lineage_play_store_install_spoof_packages";
++    private static final String PLAY_STORE_PACKAGE_NAME = "com.android.vending";
+ 
+     // TODO: Move this to its own interface implemented by the pm.Settings implementation
+     protected class Settings {
+@@ -1273,6 +1279,11 @@ public class ComputerEngine implements Computer {
+                         mSettings.getSettingBase(UserHandle.getAppId(filterCallingUid));
+                 PackageStateInternal resolvedSetting =
+                         getPackageStateInternal(info.activityInfo.packageName, 0);
++                if (shouldFilterLineageTargetPackage(resolvedSetting, filterCallingUid,
++                        callingSetting, userId)) {
++                    resolveInfos.remove(i);
++                    continue;
++                }
+                 if (resolveForStart
+                         || !mAppsFilter.shouldFilterApplication(this,
+                         filterCallingUid, callingSetting, resolvedSetting, userId)) {
+@@ -1486,9 +1497,6 @@ public class ComputerEngine implements Computer {
+     public static native boolean isDebuggable();
+ 
+     public static boolean isMicrogSigned(AndroidPackage p) {
+-        if (!isDebuggable()) {
+-            return false;
+-        }
+ 
+         // Allowlist the following apps:
+         // * com.android.vending - microG Companion
+@@ -2655,9 +2663,162 @@ public class ComputerEngine implements Computer {
+         }
+         int appId = UserHandle.getAppId(callingUid);
+         final SettingBase callingPs = mSettings.getSettingBase(appId);
++        if (shouldFilterLineageTargetPackage(ps, callingUid, callingPs, userId)) {
++            return true;
++        }
+         return mAppsFilter.shouldFilterApplication(this, callingUid, callingPs, ps, userId);
+     }
+ 
++    private boolean shouldFilterLineageTargetPackage(@Nullable PackageStateInternal targetPs,
++            int callingUid, @Nullable SettingBase callingPs, @UserIdInt int userId) {
++        if (targetPs == null) {
++            return false;
++        }
++        if (!isLineageVisibilityTargetPackage(targetPs.getPackageName())) {
++            return false;
++        }
++        if (isSystemOrRootOrShell(callingUid) || callingPs == null) {
++            return false;
++        }
++        final ArraySet<String> blockedPackages = getLineageVisibilityBlockedPackages(userId);
++        if (blockedPackages.isEmpty()) {
++            return false;
++        }
++        if (callingPs instanceof PackageSetting) {
++            return blockedPackages.contains(((PackageSetting) callingPs).getPackageName());
++        }
++        if (callingPs instanceof SharedUserSetting) {
++            final ArraySet<PackageStateInternal> packageStates =
++                    (ArraySet<PackageStateInternal>) ((SharedUserSetting) callingPs)
++                            .getPackageStates();
++            for (int i = packageStates.size() - 1; i >= 0; i--) {
++                if (blockedPackages.contains(packageStates.valueAt(i).getPackageName())) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
++    private static boolean isLineageVisibilityTargetPackage(@Nullable String packageName) {
++        if (packageName == null) {
++            return false;
++        }
++        switch (packageName) {
++            case "org.lineageos.updater":
++            case "org.lineageos.jelly":
++            case "org.lineageos.aperture":
++            case "org.lineageos.recorder":
++            case "org.lineageos.etar":
++            case "org.lineageos.twelve":
++            case "org.lineageos.glimpse":
++            case "org.lineageos.lineageparts":
++            case "org.lineageos.profiles":
++            case "org.lineageos.backgrounds":
++            case "org.lineageos.camelot":
++            case "org.lineageos.lineagesettings":
++            case "org.lineageos.setupwizard":
++            case "org.lineageos.audiofx":
++            case "org.lineageos.overlay.customization.blacktheme":
++            case "lineageos.platform":
++            case "lineageos.platform.overlay.xiaomi":
++            case "org.lineageos.aperture.frameworksbaseoverlay":
++            case "org.lineageos.aperture.overlay.marble":
++            case "org.lineageos.glimpse.frameworksbaseoverlay":
++            case "org.lineageos.overlay.font.googlesansflex":
++            case "org.lineageos.qtitelephony.compat":
++            case "org.lineageos.settingsconfig":
++            case "co.aospa.sense":
++            case "org.protonaosp.deviceconfig":
++                return true;
++            default:
++                return false;
++        }
++    }
++
++    private ArraySet<String> getLineageVisibilityBlockedPackages(@UserIdInt int userId) {
++        return getPackageSetForUserSetting(LINEAGE_VISIBILITY_BLOCKED_PACKAGES_SETTING, userId);
++    }
++
++    private ArraySet<String> getPlayStoreInstallSpoofPackages(@UserIdInt int userId) {
++        return getPackageSetForUserSetting(
++                LINEAGE_PLAY_STORE_INSTALL_SPOOF_PACKAGES_SETTING, userId);
++    }
++
++    private ArraySet<String> getPackageSetForUserSetting(@NonNull String settingName,
++            @UserIdInt int userId) {
++        final String value = android.provider.Settings.Secure.getStringForUser(
++                mContext.getContentResolver(),
++                settingName,
++                userId);
++        final ArraySet<String> packages = new ArraySet<>();
++        if (TextUtils.isEmpty(value)) {
++            return packages;
++        }
++        final String[] packageNames = value.split(",");
++        for (int i = 0; i < packageNames.length; i++) {
++            final String packageName = packageNames[i].trim();
++            if (!packageName.isEmpty()) {
++                packages.add(packageName);
++            }
++        }
++        return packages;
++    }
++
++    private boolean shouldSpoofAsPlayStoreInstallation(int callingUid) {
++        if (isSystemOrRootOrShell(callingUid)) {
++            return false;
++        }
++        int resolvedCallingUid = callingUid;
++        if (Process.isIsolated(resolvedCallingUid)) {
++            resolvedCallingUid = getIsolatedOwner(resolvedCallingUid);
++        }
++        final int callingUserId = UserHandle.getUserId(resolvedCallingUid);
++        final SettingBase callingPs =
++                mSettings.getSettingBase(UserHandle.getAppId(resolvedCallingUid));
++        if (callingPs == null) {
++            return false;
++        }
++        final ArraySet<String> spoofPackages = getPlayStoreInstallSpoofPackages(callingUserId);
++        if (spoofPackages.isEmpty()) {
++            return false;
++        }
++        if (callingPs instanceof PackageSetting) {
++            return spoofPackages.contains(((PackageSetting) callingPs).getPackageName());
++        }
++        if (callingPs instanceof SharedUserSetting) {
++            final ArraySet<PackageStateInternal> packageStates =
++                    (ArraySet<PackageStateInternal>) ((SharedUserSetting) callingPs)
++                            .getPackageStates();
++            for (int i = packageStates.size() - 1; i >= 0; i--) {
++                if (spoofPackages.contains(packageStates.valueAt(i).getPackageName())) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
++    @NonNull
++    private InstallSourceInfo buildSpoofedPlayStoreInstallSourceInfo() {
++        return new InstallSourceInfo(
++                PLAY_STORE_PACKAGE_NAME,
++                getPlayStoreSigningInfo(),
++                PLAY_STORE_PACKAGE_NAME,
++                PLAY_STORE_PACKAGE_NAME,
++                PLAY_STORE_PACKAGE_NAME,
++                PackageInstaller.PACKAGE_SOURCE_STORE);
++    }
++
++    @Nullable
++    private SigningInfo getPlayStoreSigningInfo() {
++        final PackageStateInternal ps = mSettings.getPackage(PLAY_STORE_PACKAGE_NAME);
++        if (ps == null || ps.getSigningDetails() == SigningDetails.UNKNOWN) {
++            return null;
++        }
++        return new SigningInfo(ps.getSigningDetails());
++    }
++
+     /**
+      * @see #shouldFilterApplication(PackageStateInternal, int, ComponentName, int, int, boolean,
+      * boolean)
+@@ -5122,6 +5283,9 @@ public class ComputerEngine implements Computer {
+         if (installSource == null) {
+             throw new IllegalArgumentException("Unknown package: " + packageName);
+         }
++        if (shouldSpoofAsPlayStoreInstallation(callingUid)) {
++            return PLAY_STORE_PACKAGE_NAME;
++        }
+         String installerPackageName = installSource.mInstallerPackageName;
+         if (installerPackageName != null) {
+             final PackageStateInternal ps = mSettings.getPackage(installerPackageName);
+@@ -5168,6 +5332,9 @@ public class ComputerEngine implements Computer {
+         if (installSource == null) {
+             return null;
+         }
++        if (shouldSpoofAsPlayStoreInstallation(callingUid)) {
++            return buildSpoofedPlayStoreInstallSourceInfo();
++        }
+ 
+         installerPackageName = installSource.mInstallerPackageName;
+         if (installerPackageName != null) {
+@@ -5531,6 +5698,10 @@ public class ComputerEngine implements Computer {
+         if (pkg == null) {
+             return false;
+         }
++        if (shouldSpoofAsPlayStoreInstallation(callingUid)) {
++            final PackageStateInternal ps = getPackageStateInternal(PLAY_STORE_PACKAGE_NAME);
++            return ps != null && UserHandle.isSameApp(ps.getAppId(), callingUid);
++        }
+         final PackageStateInternal packageState = getPackageStateInternal(pkg.getPackageName());
+         if (packageState == null) {
+             return false;
+diff --git a/services/core/java/com/android/server/wm/ActivityRecord.java b/services/core/java/com/android/server/wm/ActivityRecord.java
+index 15a03c81c9a9..a696ee0fb1bc 100644
+--- a/services/core/java/com/android/server/wm/ActivityRecord.java
++++ b/services/core/java/com/android/server/wm/ActivityRecord.java
+@@ -6923,6 +6923,8 @@ final class ActivityRecord extends WindowToken {
+     void reportScreenCaptured() {
+         if (mCaptureCallbacks != null) {
+             final int n = mCaptureCallbacks.beginBroadcast();
++            Slog.i(TAG, "ScreenCaptureObserverTrace reportScreenCaptured: activity="
++                    + this + " uid=" + getUid() + " callbacks=" + n);
+             for (int i = 0; i < n; i++) {
+                 IScreenCaptureObserver obs = mCaptureCallbacks.getBroadcastItem(i);
+                 try {
+@@ -6939,11 +6941,17 @@ final class ActivityRecord extends WindowToken {
+             mCaptureCallbacks = new RemoteCallbackList<>();
+         }
+         mCaptureCallbacks.register(observer);
++        Slog.i(TAG, "ScreenCaptureObserverTrace registerCaptureObserver: activity=" + this
++                + " uid=" + getUid() + " count="
++                + mCaptureCallbacks.getRegisteredCallbackCount());
+     }
+ 
+     void unregisterCaptureObserver(IScreenCaptureObserver observer) {
+         if (mCaptureCallbacks != null) {
+             mCaptureCallbacks.unregister(observer);
++            Slog.i(TAG, "ScreenCaptureObserverTrace unregisterCaptureObserver: activity=" + this
++                    + " uid=" + getUid() + " count="
++                    + mCaptureCallbacks.getRegisteredCallbackCount());
+         }
+     }
+ 
+diff --git a/services/core/java/com/android/server/wm/ActivityStarter.java b/services/core/java/com/android/server/wm/ActivityStarter.java
+index fab3010404b7..1007025ee1c5 100644
+--- a/services/core/java/com/android/server/wm/ActivityStarter.java
++++ b/services/core/java/com/android/server/wm/ActivityStarter.java
+@@ -96,6 +96,7 @@ import static com.android.window.flags.Flags.balReportAbortedActivityStarts;
+ import android.annotation.IntDef;
+ import android.annotation.NonNull;
+ import android.annotation.Nullable;
++import android.annotation.UserIdInt;
+ import android.app.ActivityManager;
+ import android.app.ActivityOptions;
+ import android.app.IApplicationThread;
+@@ -127,6 +128,7 @@ import android.os.RemoteException;
+ import android.os.Trace;
+ import android.os.UserHandle;
+ import android.os.UserManager;
++import android.provider.Settings;
+ import android.service.voice.IVoiceInteractionSession;
+ import android.text.TextUtils;
+ import android.util.Pools.SynchronizedPool;
+@@ -167,6 +169,9 @@ import java.util.function.Supplier;
+  * an activity and associated task and root task.
+  */
+ class ActivityStarter {
++    private static final String LINEAGE_VISIBILITY_BLOCKED_PACKAGES_SETTING =
++            "lineage_visibility_blocked_packages";
++
+     private static final String TAG = TAG_WITH_CLASS_NAME ? "ActivityStarter" : TAG_ATM;
+     private static final String TAG_RESULTS = TAG + POSTFIX_RESULTS;
+     private static final String TAG_FOCUS = TAG + POSTFIX_FOCUS;
+@@ -1040,6 +1045,77 @@ class ActivityStarter {
+         return res;
+     }
+ 
++    @Nullable
++    private static String getTargetPackageNameForVisibilityCheck(@Nullable Intent intent) {
++        if (intent == null) {
++            return null;
++        }
++        if (intent.getComponent() != null) {
++            return intent.getComponent().getPackageName();
++        }
++        return intent.getPackage();
++    }
++
++    private boolean shouldHideLineageTargetForCaller(@Nullable String targetPackageName,
++            @Nullable String callingPackage, int callingUid, @UserIdInt int userId) {
++        if (!isLineageVisibilityTargetPackage(targetPackageName)) {
++            return false;
++        }
++        if (!UserHandle.isApp(callingUid) || TextUtils.isEmpty(callingPackage)) {
++            return false;
++        }
++        final String blockedPackages = Settings.Secure.getStringForUser(
++                mService.mContext.getContentResolver(),
++                LINEAGE_VISIBILITY_BLOCKED_PACKAGES_SETTING,
++                userId);
++        if (TextUtils.isEmpty(blockedPackages)) {
++            return false;
++        }
++        final String[] packageNames = blockedPackages.split(",");
++        for (int i = 0; i < packageNames.length; i++) {
++            if (callingPackage.equals(packageNames[i].trim())) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    private static boolean isLineageVisibilityTargetPackage(@Nullable String packageName) {
++        if (packageName == null) {
++            return false;
++        }
++        switch (packageName) {
++            case "org.lineageos.updater":
++            case "org.lineageos.jelly":
++            case "org.lineageos.aperture":
++            case "org.lineageos.recorder":
++            case "org.lineageos.etar":
++            case "org.lineageos.twelve":
++            case "org.lineageos.glimpse":
++            case "org.lineageos.lineageparts":
++            case "org.lineageos.profiles":
++            case "org.lineageos.backgrounds":
++            case "org.lineageos.camelot":
++            case "org.lineageos.lineagesettings":
++            case "org.lineageos.setupwizard":
++            case "org.lineageos.audiofx":
++            case "org.lineageos.overlay.customization.blacktheme":
++            case "lineageos.platform":
++            case "lineageos.platform.overlay.xiaomi":
++            case "org.lineageos.aperture.frameworksbaseoverlay":
++            case "org.lineageos.aperture.overlay.marble":
++            case "org.lineageos.glimpse.frameworksbaseoverlay":
++            case "org.lineageos.overlay.font.googlesansflex":
++            case "org.lineageos.qtitelephony.compat":
++            case "org.lineageos.settingsconfig":
++            case "co.aospa.sense":
++            case "org.protonaosp.deviceconfig":
++                return true;
++            default:
++                return false;
++        }
++    }
++
+     /**
+      * Executing activity start request and starts the journey of starting an activity. Here
+      * begins with performing several preliminary checks. The normally activity launch flow will
+@@ -1096,6 +1172,13 @@ class ActivityStarter {
+         final int userId = aInfo != null && aInfo.applicationInfo != null
+                 ? UserHandle.getUserId(aInfo.applicationInfo.uid) : 0;
+         final int launchMode = aInfo != null ? aInfo.launchMode : 0;
++        if (err == ActivityManager.START_SUCCESS) {
++            final String targetPackageName = getTargetPackageNameForVisibilityCheck(intent);
++            if (shouldHideLineageTargetForCaller(targetPackageName, callingPackage, callingUid,
++                    request.userId)) {
++                err = ActivityManager.START_CLASS_NOT_FOUND;
++            }
++        }
+         if (err == ActivityManager.START_SUCCESS) {
+             request.logMessage.append("START u").append(userId).append(" {")
+                     .append(intent.toShortString(true, true, true, false))
+diff --git a/services/core/java/com/android/server/wm/ActivityTaskManagerService.java b/services/core/java/com/android/server/wm/ActivityTaskManagerService.java
+index 43b485d18989..894ea322afa3 100644
+--- a/services/core/java/com/android/server/wm/ActivityTaskManagerService.java
++++ b/services/core/java/com/android/server/wm/ActivityTaskManagerService.java
+@@ -6349,10 +6349,18 @@ public class ActivityTaskManagerService extends IActivityTaskManager.Stub {
+             IScreenCaptureObserver observer) {
+         mAmInternal.enforceCallingPermission(DETECT_SCREEN_CAPTURE,
+                 "registerScreenCaptureObserver");
++        final int callingUid = Binder.getCallingUid();
++        final int callingPid = Binder.getCallingPid();
+         synchronized (mGlobalLock) {
+             ActivityRecord activityRecord = ActivityRecord.forTokenLocked(activityToken);
+             if (activityRecord != null) {
+                 activityRecord.registerCaptureObserver(observer);
++                Slog.i(TAG, "ScreenCaptureObserverTrace register: uid=" + callingUid
++                        + " pid=" + callingPid + " activity=" + activityRecord
++                        + " observer=" + observer.asBinder());
++            } else {
++                Slog.i(TAG, "ScreenCaptureObserverTrace register: uid=" + callingUid
++                        + " pid=" + callingPid + " activity=null");
+             }
+         }
+     }
+@@ -6362,10 +6370,18 @@ public class ActivityTaskManagerService extends IActivityTaskManager.Stub {
+             IScreenCaptureObserver observer) {
+         mAmInternal.enforceCallingPermission(DETECT_SCREEN_CAPTURE,
+                 "unregisterScreenCaptureObserver");
++        final int callingUid = Binder.getCallingUid();
++        final int callingPid = Binder.getCallingPid();
+         synchronized (mGlobalLock) {
+             ActivityRecord activityRecord = ActivityRecord.forTokenLocked(activityToken);
+             if (activityRecord != null) {
+                 activityRecord.unregisterCaptureObserver(observer);
++                Slog.i(TAG, "ScreenCaptureObserverTrace unregister: uid=" + callingUid
++                        + " pid=" + callingPid + " activity=" + activityRecord
++                        + " observer=" + observer.asBinder());
++            } else {
++                Slog.i(TAG, "ScreenCaptureObserverTrace unregister: uid=" + callingUid
++                        + " pid=" + callingPid + " activity=null");
+             }
+         }
+     }
+diff --git a/services/core/java/com/android/server/wm/ScreenRecordingCallbackController.java b/services/core/java/com/android/server/wm/ScreenRecordingCallbackController.java
+index 00e1c01bbadb..9554c19a88b7 100644
+--- a/services/core/java/com/android/server/wm/ScreenRecordingCallbackController.java
++++ b/services/core/java/com/android/server/wm/ScreenRecordingCallbackController.java
+@@ -30,6 +30,7 @@ import android.os.RemoteException;
+ import android.os.ServiceManager;
+ import android.util.ArrayMap;
+ import android.util.ArraySet;
++import android.util.Slog;
+ import android.view.ContentRecordingSession;
+ import android.window.IScreenRecordingCallback;
+ 
+@@ -40,6 +41,7 @@ import java.io.PrintWriter;
+ import java.util.ArrayList;
+ 
+ public class ScreenRecordingCallbackController {
++    private static final String TAG = "ScreenRecordingCallbackController";
+ 
+     private final class Callback implements IBinder.DeathRecipient {
+ 
+@@ -84,6 +86,7 @@ public class ScreenRecordingCallbackController {
+         @Override
+         public void onRecordingSessionSet(MediaProjectionInfo mediaProjectionInfo,
+                 ContentRecordingSession contentRecordingSession) {
++            onRecordingSessionUpdated(mediaProjectionInfo, contentRecordingSession);
+         }
+ 
+         @Override
+@@ -130,14 +133,23 @@ public class ScreenRecordingCallbackController {
+             Binder.restoreCallingIdentity(identityToken);
+         }
+ 
+-        if (mediaProjectionInfo != null) {
++        final boolean hasActiveSession = hasActiveContentRecordingSession();
++        if (mediaProjectionInfo != null && hasActiveSession) {
+             setRecordedWindowContainer(mediaProjectionInfo);
++        } else {
++            mRecordedWC = null;
+         }
++        Slog.i(TAG, "ensureWatcher: mediaProjectionInfo=" + mediaProjectionInfo
++                + ", hasActiveSession=" + hasActiveSession
++                + ", recordedWC=" + mRecordedWC);
+     }
+ 
+     boolean register(IScreenRecordingCallback callback) {
+         synchronized (mWms.mGlobalLock) {
+             ensureMediaProjectionWatcherCallbackRegistered();
++            if (mRecordedWC != null && !hasActiveContentRecordingSession()) {
++                mRecordedWC = null;
++            }
+ 
+             IBinder binder = callback.asBinder();
+             int uid = Binder.getCallingUid();
+@@ -156,6 +168,10 @@ public class ScreenRecordingCallbackController {
+             boolean uidInRecording = uidHasRecordedActivity(callbackInfo.mUid);
+             mLastInvokedStateByUid.put(callbackInfo.mUid, uidInRecording);
+             mCallbacks.put(binder, callbackInfo);
++            Slog.i(TAG, "register: uid=" + callbackInfo.mUid
++                    + ", uidInRecording=" + uidInRecording
++                    + ", callbacks=" + mCallbacks.size()
++                    + ", recordedWC=" + mRecordedWC);
+             return uidInRecording;
+         }
+     }
+@@ -184,13 +200,40 @@ public class ScreenRecordingCallbackController {
+ 
+     private void onScreenRecordingStart(MediaProjectionInfo mediaProjectionInfo) {
+         synchronized (mWms.mGlobalLock) {
++            final boolean hasActiveSession = hasActiveContentRecordingSession();
++            if (!hasActiveSession) {
++                mRecordedWC = null;
++                Slog.i(TAG, "onStart: ignored due to inactive session, info="
++                        + mediaProjectionInfo);
++                return;
++            }
++            setRecordedWindowContainer(mediaProjectionInfo);
++            Slog.i(TAG, "onStart: info=" + mediaProjectionInfo + ", recordedWC=" + mRecordedWC);
++            dispatchCallbacks(getRecordedUids(), true /* visibleInScreenRecording*/);
++        }
++    }
++
++    private void onRecordingSessionUpdated(MediaProjectionInfo mediaProjectionInfo,
++            ContentRecordingSession contentRecordingSession) {
++        synchronized (mWms.mGlobalLock) {
++            if (contentRecordingSession == null || contentRecordingSession.isWaitingForConsent()) {
++                dispatchCallbacks(getRecordedUids(), false /*visibleInScreenRecording*/);
++                mRecordedWC = null;
++                Slog.i(TAG, "onRecordingSessionSet: inactive, session="
++                        + contentRecordingSession);
++                return;
++            }
+             setRecordedWindowContainer(mediaProjectionInfo);
++            Slog.i(TAG, "onRecordingSessionSet: active, session="
++                    + contentRecordingSession + ", info=" + mediaProjectionInfo
++                    + ", recordedWC=" + mRecordedWC);
+             dispatchCallbacks(getRecordedUids(), true /* visibleInScreenRecording*/);
+         }
+     }
+ 
+     private void onScreenRecordingStop() {
+         synchronized (mWms.mGlobalLock) {
++            Slog.i(TAG, "onStop: recordedWC=" + mRecordedWC);
+             dispatchCallbacks(getRecordedUids(), false /*visibleInScreenRecording*/);
+             mRecordedWC = null;
+         }
+@@ -259,9 +302,17 @@ public class ScreenRecordingCallbackController {
+         return result;
+     }
+ 
++    @GuardedBy("WindowManagerService.mGlobalLock")
++    private boolean hasActiveContentRecordingSession() {
++        final ContentRecordingSession currentSession =
++                mWms.mContentRecordingController.getContentRecordingSessionLocked();
++        return currentSession != null && !currentSession.isWaitingForConsent();
++    }
++
+     @GuardedBy("WindowManagerService.mGlobalLock")
+     private void dispatchCallbacks(ArraySet<Integer> uids, boolean visibleInScreenRecording) {
+         if (uids.isEmpty()) {
++            Slog.i(TAG, "dispatchCallbacks: skip empty, visible=" + visibleInScreenRecording);
+             return;
+         }
+ 
+@@ -277,6 +328,8 @@ public class ScreenRecordingCallbackController {
+         }
+ 
+         mWms.mH.post(() -> {
++            Slog.i(TAG, "dispatchCallbacks: visible=" + visibleInScreenRecording
++                    + ", uids=" + uids + ", callbacks=" + callbacks.size());
+             for (int i = 0; i < callbacks.size(); i++) {
+                 try {
+                     callbacks.get(i).onScreenRecordingStateChanged(visibleInScreenRecording);
+diff --git a/services/core/java/com/android/server/wm/WindowManagerService.java b/services/core/java/com/android/server/wm/WindowManagerService.java
+index 65a4a62be97c..8b834dede401 100644
+--- a/services/core/java/com/android/server/wm/WindowManagerService.java
++++ b/services/core/java/com/android/server/wm/WindowManagerService.java
+@@ -10756,8 +10756,13 @@ public class WindowManagerService extends IWindowManager.Stub
+         synchronized (mGlobalLock) {
+             final DisplayContent displayContent = mRoot.getDisplayContent(displayId);
+             if (displayContent == null) {
++                Slog.i(TAG, "ScreenCaptureObserverTrace notifyScreenshotListeners: display="
++                        + displayId + " displayContent=null");
+                 return new ArrayList<>();
+             }
++            Slog.i(TAG, "ScreenCaptureObserverTrace notifyScreenshotListeners: display="
++                    + displayId + " topActivity="
++                    + displayContent.topRunningActivity(/* considerKeyguardState */ true));
+             ArraySet<ComponentName> notifiedApps = new ArraySet<>();
+             displayContent.forAllActivities(
+                     (ar) -> {
+@@ -10768,6 +10773,8 @@ public class WindowManagerService extends IWindowManager.Stub
+                         }
+                     },
+                     true /* traverseTopToBottom */);
++            Slog.i(TAG, "ScreenCaptureObserverTrace notifyScreenshotListeners: notifiedApps="
++                    + notifiedApps);
+             return List.copyOf(notifiedApps);
+         }
+     }

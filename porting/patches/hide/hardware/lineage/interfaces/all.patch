@@ -1,0 +1,383 @@
+diff --git a/compatibility_matrices/Android.bp b/compatibility_matrices/Android.bp
+index 3ed4681..c103619 100644
+--- a/compatibility_matrices/Android.bp
++++ b/compatibility_matrices/Android.bp
+@@ -4,10 +4,10 @@
+ //
+ 
+ vintf_compatibility_matrix {
+-    name: "framework_compatibility_matrix.lineage.xml",
+-    stem: "compatibility_matrix.lineage.xml",
++    name: "framework_compatibility_matrix.system.xml",
++    stem: "compatibility_matrix.system.xml",
+     srcs: [
+-        "compatibility_matrix.lineage.xml",
++        "compatibility_matrix.system.xml",
+     ],
+     product_specific: true,
+ }
+
+diff --git a/compatibility_matrices/compatibility_matrix.lineage.xml b/compatibility_matrices/compatibility_matrix.lineage.xml
+deleted file mode 100644
+index a040337..0000000
+--- a/compatibility_matrices/compatibility_matrix.lineage.xml
++++ /dev/null
+@@ -1,110 +0,0 @@
+-<!--
+-     SPDX-FileCopyrightText: 2021-2025 The LineageOS Project
+-     SPDX-License-Identifier: Apache-2.0
+--->
+-<compatibility-matrix version="2.0" type="framework">
+-    <!-- Radio Config (backend) -->
+-    <hal format="hidl" optional="true">
+-        <name>lineage.hardware.radio.config</name>
+-        <version>1.0-1</version>
+-        <interface>
+-            <name>IRadioConfig</name>
+-            <instance>default</instance>
+-        </interface>
+-    </hal>
+-    <!-- Charging -->
+-    <hal format="aidl" optional="true">
+-        <name>vendor.lineage.health</name>
+-        <version>1-2</version>
+-        <interface>
+-            <name>IChargingControl</name>
+-            <instance>default</instance>
+-        </interface>
+-        <interface>
+-            <name>IFastCharge</name>
+-            <instance>default</instance>
+-        </interface>
+-    </hal>
+-    <hal format="aidl" optional="true">
+-        <name>vendor.lineage.powershare</name>
+-        <version>1</version>
+-        <interface>
+-            <name>IPowerShare</name>
+-            <instance>default</instance>
+-        </interface>
+-    </hal>
+-    <!-- Display -->
+-    <hal format="aidl" optional="true">
+-        <name>vendor.lineage.livedisplay</name>
+-        <version>1</version>
+-        <interface>
+-            <name>IAdaptiveBacklight</name>
+-            <instance>default</instance>
+-        </interface>
+-        <interface>
+-            <name>IAntiFlicker</name>
+-            <instance>default</instance>
+-        </interface>
+-        <interface>
+-            <name>IAutoContrast</name>
+-            <instance>default</instance>
+-        </interface>
+-        <interface>
+-            <name>IColorBalance</name>
+-            <instance>default</instance>
+-        </interface>
+-        <interface>
+-            <name>IColorEnhancement</name>
+-            <instance>default</instance>
+-        </interface>
+-        <interface>
+-            <name>IDisplayColorCalibration</name>
+-            <instance>default</instance>
+-        </interface>
+-        <interface>
+-            <name>IDisplayModes</name>
+-            <instance>default</instance>
+-        </interface>
+-        <interface>
+-            <name>IPictureAdjustment</name>
+-            <instance>default</instance>
+-        </interface>
+-        <interface>
+-            <name>IReadingEnhancement</name>
+-            <instance>default</instance>
+-        </interface>
+-        <interface>
+-            <name>ISunlightEnhancement</name>
+-            <instance>default</instance>
+-        </interface>
+-    </hal>
+-    <!-- Touch -->
+-    <hal format="aidl" optional="true">
+-        <name>vendor.lineage.touch</name>
+-        <version>1</version>
+-        <interface>
+-            <name>IGloveMode</name>
+-            <instance>default</instance>
+-        </interface>
+-        <interface>
+-            <name>IHighTouchPollingRate</name>
+-            <instance>default</instance>
+-        </interface>
+-        <interface>
+-            <name>IKeyDisabler</name>
+-            <instance>default</instance>
+-        </interface>
+-        <interface>
+-            <name>IKeySwapper</name>
+-            <instance>default</instance>
+-        </interface>
+-        <interface>
+-            <name>IStylusMode</name>
+-            <instance>default</instance>
+-        </interface>
+-        <interface>
+-            <name>ITouchscreenGesture</name>
+-            <instance>default</instance>
+-        </interface>
+-    </hal>
+-</compatibility-matrix>
+
+diff --git a/health/aidl/default/Android.bp b/health/aidl/default/Android.bp
+index 420a196..12f69e0 100644
+--- a/health/aidl/default/Android.bp
++++ b/health/aidl/default/Android.bp
+@@ -58,7 +58,7 @@ cc_binary {
+     vendor: true,
+     relative_install_path: "hw",
+     init_rc: ["vendor.lineage.health-service.default.rc"],
+-    vintf_fragments: ["vendor.lineage.health-service.default.xml"],
++    vintf_fragments: ["vendor.system.health-service.default.xml"],
+     cflags: select(soong_config_variable("lineage_health", "charging_control_charging_path"), {
+         any @ flag_val: ["-DHEALTH_CHARGING_CONTROL_CHARGING_PATH=\"" + flag_val + "\""],
+         default: [],
+
+diff --git a/health/aidl/default/service.cpp b/health/aidl/default/service.cpp
+index a3df8f7..f937afd 100644
+--- a/health/aidl/default/service.cpp
++++ b/health/aidl/default/service.cpp
+@@ -19,11 +19,12 @@ int main() {
+     std::shared_ptr<ChargingControl> lh = ndk::SharedRefBase::make<ChargingControl>();
+     std::shared_ptr<FastCharge> fc = ndk::SharedRefBase::make<FastCharge>();
+ 
+-    std::string instance = std::string() + ChargingControl::descriptor + "/default";
++    // Keep binder interface unchanged but expose a renamed service instance.
++    std::string instance = "vendor.system.health.IChargingControl/default";
+     binder_status_t status = AServiceManager_addService(lh->asBinder().get(), instance.c_str());
+     CHECK_EQ(status, STATUS_OK);
+ 
+-    instance = std::string() + FastCharge::descriptor + "/default";
++    instance = "vendor.system.health.IFastCharge/default";
+     status = AServiceManager_addService(fc->asBinder().get(), instance.c_str());
+     CHECK_EQ(status, STATUS_OK);
+ 
+
+diff --git a/health/aidl/default/vendor.lineage.health-service.default.xml b/health/aidl/default/vendor.lineage.health-service.default.xml
+deleted file mode 100644
+index 148385b..0000000
+--- a/health/aidl/default/vendor.lineage.health-service.default.xml
++++ /dev/null
+@@ -1,8 +0,0 @@
+-<manifest version="1.0" type="device">
+-    <hal format="aidl">
+-        <name>vendor.lineage.health</name>
+-        <version>2</version>
+-        <fqname>IChargingControl/default</fqname>
+-        <fqname>IFastCharge/default</fqname>
+-    </hal>
+-</manifest>
+
+diff --git a/ir/Android.bp b/ir/Android.bp
+index 218df73..6957334 100644
+--- a/ir/Android.bp
++++ b/ir/Android.bp
+@@ -8,7 +8,7 @@ cc_binary {
+     relative_install_path: "hw",
+     vendor: true,
+     init_rc: ["android.hardware.ir-service.lineage.rc"],
+-    vintf_fragments: ["android.hardware.ir-service.lineage.xml"],
++    vintf_fragments: ["android.hardware.ir-service.system.xml"],
+     srcs: [
+         "ConsumerIr.cpp",
+         "service.cpp",
+
+diff --git a/ir/android.hardware.ir-service.lineage.xml b/ir/android.hardware.ir-service.lineage.xml
+deleted file mode 100644
+index 760539e..0000000
+--- a/ir/android.hardware.ir-service.lineage.xml
++++ /dev/null
+@@ -1,11 +0,0 @@
+-<!--
+-    SPDX-FileCopyrightText: 2024 The LineageOS Project
+-    SPDX-License-Identifier: Apache-2.0
+--->
+-<manifest version="1.0" type="device">
+-    <hal format="aidl">
+-        <name>android.hardware.ir</name>
+-        <version>1</version>
+-        <fqname>IConsumerIr/default</fqname>
+-    </hal>
+-</manifest>
+
+
+diff --git a/compatibility_matrices/compatibility_matrix.system.xml b/compatibility_matrices/compatibility_matrix.system.xml
+new file mode 100644
+index 0000000..2bf3be2
+--- /dev/null
++++ b/compatibility_matrices/compatibility_matrix.system.xml
+@@ -0,0 +1,118 @@
++<!--
++     SPDX-FileCopyrightText: 2021-2025 The LineageOS Project
++     SPDX-License-Identifier: Apache-2.0
++-->
++<compatibility-matrix version="2.0" type="framework">
++    <!-- Radio Config (backend) -->
++    <hal format="hidl" optional="true">
++        <name>lineage.hardware.radio.config</name>
++        <version>1.0-1</version>
++        <interface>
++            <name>IRadioConfig</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <!-- Charging -->
++    <hal format="aidl" optional="true">
++        <name>vendor.system.health</name>
++        <version>2</version>
++        <interface>
++            <name>IChargingControl</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl" optional="true">
++        <name>vendor.system.health</name>
++        <version>2</version>
++        <interface>
++            <name>IFastCharge</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl" optional="true">
++        <name>vendor.lineage.powershare</name>
++        <version>1</version>
++        <interface>
++            <name>IPowerShare</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <!-- Display -->
++    <hal format="aidl" optional="true">
++        <name>vendor.lineage.livedisplay</name>
++        <version>1</version>
++        <interface>
++            <name>IAdaptiveBacklight</name>
++            <instance>default</instance>
++        </interface>
++        <interface>
++            <name>IAntiFlicker</name>
++            <instance>default</instance>
++        </interface>
++        <interface>
++            <name>IAutoContrast</name>
++            <instance>default</instance>
++        </interface>
++        <interface>
++            <name>IColorBalance</name>
++            <instance>default</instance>
++        </interface>
++        <interface>
++            <name>IColorEnhancement</name>
++            <instance>default</instance>
++        </interface>
++        <interface>
++            <name>IDisplayColorCalibration</name>
++            <instance>default</instance>
++        </interface>
++        <interface>
++            <name>IDisplayModes</name>
++            <instance>default</instance>
++        </interface>
++        <interface>
++            <name>IPictureAdjustment</name>
++            <instance>default</instance>
++        </interface>
++        <interface>
++            <name>IReadingEnhancement</name>
++            <instance>default</instance>
++        </interface>
++        <interface>
++            <name>ISunlightEnhancement</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <!-- Touch -->
++    <hal format="aidl" optional="true">
++        <name>vendor.system.touch</name>
++        <version>1</version>
++        <interface>
++            <name>IHighTouchPollingRate</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++    <hal format="aidl" optional="true">
++        <name>vendor.lineage.touch</name>
++        <version>1</version>
++        <interface>
++            <name>IGloveMode</name>
++            <instance>default</instance>
++        </interface>
++        <interface>
++            <name>IKeyDisabler</name>
++            <instance>default</instance>
++        </interface>
++        <interface>
++            <name>IKeySwapper</name>
++            <instance>default</instance>
++        </interface>
++        <interface>
++            <name>IStylusMode</name>
++            <instance>default</instance>
++        </interface>
++        <interface>
++            <name>ITouchscreenGesture</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
++</compatibility-matrix>
+
+
+diff --git a/health/aidl/default/vendor.system.health-service.default.xml b/health/aidl/default/vendor.system.health-service.default.xml
+new file mode 100644
+index 0000000..82ea457
+--- /dev/null
++++ b/health/aidl/default/vendor.system.health-service.default.xml
+@@ -0,0 +1,12 @@
++<manifest version="1.0" type="device">
++    <hal format="aidl">
++        <name>vendor.system.health</name>
++        <version>2</version>
++        <fqname>IChargingControl/default</fqname>
++    </hal>
++    <hal format="aidl">
++        <name>vendor.system.health</name>
++        <version>2</version>
++        <fqname>IFastCharge/default</fqname>
++    </hal>
++</manifest>
+
+
+diff --git a/ir/android.hardware.ir-service.system.xml b/ir/android.hardware.ir-service.system.xml
+new file mode 100644
+index 0000000..760539e
+--- /dev/null
++++ b/ir/android.hardware.ir-service.system.xml
+@@ -0,0 +1,11 @@
++<!--
++    SPDX-FileCopyrightText: 2024 The LineageOS Project
++    SPDX-License-Identifier: Apache-2.0
++-->
++<manifest version="1.0" type="device">
++    <hal format="aidl">
++        <name>android.hardware.ir</name>
++        <version>1</version>
++        <fqname>IConsumerIr/default</fqname>
++    </hal>
++</manifest>
+
+

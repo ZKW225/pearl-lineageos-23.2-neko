@@ -1,0 +1,33 @@
+diff --git a/config/common.mk b/config/common.mk
+index 903fcd0a..cb92e344 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -138,7 +138,7 @@ PRODUCT_PACKAGES += \
+ 
+ # Lineage interfaces
+ PRODUCT_PACKAGES += \
+-    framework_compatibility_matrix.lineage.xml
++    framework_compatibility_matrix.system.xml
+ 
+ # Lineage packages
+ ifeq ($(PRODUCT_IS_ATV),)
+diff --git a/config/lineage_sdk_common.mk b/config/lineage_sdk_common.mk
+index 217f8374..555376c3 100644
+--- a/config/lineage_sdk_common.mk
++++ b/config/lineage_sdk_common.mk
+@@ -10,13 +10,13 @@ PRODUCT_COPY_FILES += \
+ 
+ # Lineage Platform Library
+ PRODUCT_PACKAGES += \
+-    org.lineageos.platform-res \
++    org.system.platform-res \
+     org.lineageos.platform
+ 
+ # AOSP has no support of loading framework resources from /system_ext
+ # so the SDK has to stay in /system for now
+ PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
+-    system/framework/org.lineageos.platform-res.apk \
++    system/framework/org.system.platform-res.apk \
+     system/framework/org.lineageos.platform.jar
+ 
+ # Allow-list odex and vdex when OVERRIDE_DISABLE_DEXOPT_ALL isn't set.

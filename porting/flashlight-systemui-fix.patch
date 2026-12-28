@@ -1,0 +1,73 @@
+From ba83fb1c0d7e63d4f6d0a82ee2ffc2d5873aa66d Mon Sep 17 00:00:00 2001
+From: DSH Build <dsh-build@localhost>
+Date: Mon, 28 Dec 2026 19:59:17 +0800
+Subject: [PATCH] SystemUI: retry flashlight initialization and fix binary tile
+ click
+
+Change-Id: If548f32080c707606503765bf3aa6154f5b48b2b
+---
+ .../data/repository/FlashlightRepository.kt        | 14 ++++++++++++--
+ .../FlashlightTileUserActionInteractor.kt          |  8 +++++++-
+ 2 files changed, 19 insertions(+), 3 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt b/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt
+index 87d050f192c8..250c1ca6e463 100644
+--- a/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt
++++ b/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt
+@@ -178,11 +178,21 @@ constructor(
+             }
+         }
+ 
+-    /** Prevent reconnect attempts until [RECONNECT_COOLDOWN] later. */
++    /** Prevent reconnect attempts until [RECONNECT_COOLDOWN] later, then retry. */
+     private fun updateReconnect() {
+         bgScope.launch {
+             delay(RECONNECT_COOLDOWN)
++            RECONNECT_COOLDOWN = when (RECONNECT_COOLDOWN) {
++                2.seconds -> 5.seconds
++                5.seconds -> 10.seconds
++                10.seconds -> 15.seconds
++                15.seconds -> 30.seconds
++                else -> RECONNECT_COOLDOWN
++            }
+             canAttemptReconnect.set(true)
++            if (flashlightInfo.value is FlashlightInfo.Supported.ErrorLoading) {
++                connectToCameraLoadFlashlightInfo()
++            }
+         }
+     }
+ 
+@@ -440,7 +450,7 @@ constructor(
+ 
+     private companion object {
+         private const val BASE_TORCH_LEVEL = 1
+-        private val RECONNECT_COOLDOWN = 30.seconds
++        private var RECONNECT_COOLDOWN = 2.seconds
+         private val RECONNECT_TIMEOUT = 2.seconds
+     }
+ }
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractor.kt b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractor.kt
+index 9ad7bc01bdbb..ca9c7a70f3ee 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractor.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/tiles/impl/flashlight/domain/interactor/FlashlightTileUserActionInteractor.kt
+@@ -48,10 +48,16 @@ constructor(
+                             !ActivityManager.isUserAMonkey() &&
+                                 input.data is FlashlightModel.Available.Level
+                         ) {
+-                            // Note: no Click response for Binary state. See ToggleClick.
++                            // Adjustable-level devices open the strength dialog.
+                             flashlightInteractor.get().setEnabled(true)
+                             // the ui code runs on the main thread
+                             flashlightDialogDelegate.get().showDialog(input.action.expandable)
++                        } else if (
++                            !ActivityManager.isUserAMonkey() &&
++                                input.data is FlashlightModel.Available.Binary
++                        ) {
++                            // Binary-only devices toggle directly on a main tile click.
++                            flashlightInteractor.get().setEnabled(!input.data.enabled)
+                         }
+                     } else { // preserve old behavior at the cost of some redundancy
+                         if (
+-- 
+2.43.0
+
