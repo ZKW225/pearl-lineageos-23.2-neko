@@ -1,27 +1,27 @@
 # Publishing checklist
 
-Suggested repository name: `pearl-lineageos-23.2-neko`
+Repository: `ZKW225/pearl-lineageos-23.2-neko` (public)
 
-Suggested short description:
+<https://github.com/ZKW225/pearl-lineageos-23.2-neko>
+
+Short description:
 
 > Unofficial LineageOS 23.2 porting overlay for the Redmi Note 12T Pro
 > (pearl), with Neko TEE/hide/memory features and a Quick Settings flashlight
 > fix.
 
-## Push the repository
+## Push updates
 
-The repository was prepared as a local Git repository. No GitHub remote has
-been added and nothing has been pushed. Create an empty repository on GitHub,
-then:
+The local `origin` remote is configured for SSH:
 
 ```bash
-git remote add origin git@github.com:<owner>/<repo>.git
-git push -u origin main
+git remote -v   # origin  git@github.com:ZKW225/pearl-lineageos-23.2-neko.git
+git push
 ```
 
-Use a private repository first if the correctness or licensing status has not
-yet been reviewed. Do not commit local signing keys, keyboxes, APKs, logs, or
-build outputs; `.gitignore` excludes the common cases.
+Visibility can be changed in the repository's Settings → General → Danger zone.
+Do not commit local signing keys, keyboxes, APKs, logs, or build outputs;
+`.gitignore` excludes the common cases.
 
 ## Suggested release
 
@@ -51,7 +51,10 @@ SHA-256 in the release notes, and tag the release (for example
 `v23.2-pearl-neko-20261228`). See `release/README.md` for hashes and flashing
 notes, and `release/fastboot/` for the package scripts and README.
 
-Before a public release:
+Release assets are staged locally in
+`~/android/pearl-lineageos-23.2-neko-release/`.
+
+Before publishing a release:
 
 1. Confirm the ROM/vendor-blob redistribution terms you are relying on.
 2. Confirm that GPL-3.0 is the license you want for the repository.
@@ -59,4 +62,4 @@ Before a public release:
 4. Check that no device serial, personal path, keybox, signing key, or
    third-party APK is present.
 5. Tag the release (for example `v23.2-pearl-neko-20261228`) and attach the
-   fastboot archive and checksums.
+   fastboot archive, the base Recovery OTA, and checksums.
