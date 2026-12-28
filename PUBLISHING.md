@@ -25,17 +25,30 @@ build outputs; `.gitignore` excludes the common cases.
 
 ## Suggested release
 
-Large binaries are intentionally not in Git. Keep the base OTA and images from
-the local build output and upload them as GitHub Release assets (one copy of the
-OTA, not both duplicate files):
+Large binaries are intentionally not in Git. The recommended release is one
+combined fastboot line-flash package, which fits under GitHub's 2 GB per-file
+limit:
+
+- `pearl-lineageos-23.2-neko-fastboot-20261228.tar.xz`
+
+It contains the verified 20261226 Neko base images plus the 20261228 flashlight
+`system_ext.img`, together with `flash_all.sh` / `flash_all.bat`, a README, and
+`SHA256SUMS`. Windows users can extract it with 7-Zip; Linux/macOS users can
+use `tar -xJf`.
+
+Optional alternative (recovery/card flash, **no flashlight fix**):
 
 - `lineage-23.2-20261226-UNOFFICIAL-pearl.zip`
-- `boot.img`, `vendor_boot.img`, `dtbo.img`, `vbmeta.img`
-- `system_ext.img` (2026-12-28 flashlight hotfix)
 
-See `release/README.md` for SHA-256 values and flashing notes. The base
-`20261226` OTA does not include the flashlight fix. Either flash the
-`system_ext` hotfix separately or build a new full OTA with the fix applied.
+The loose `boot.img` / `vendor_boot.img` / `dtbo.img` / `vbmeta.img` /
+`super_empty.img` / `system_ext.img` files are already inside the fastboot
+package and do not need to be uploaded separately unless you want to offer
+individual images (for example for the `system_ext` hotfix alone).
+
+Upload the `.tar.xz` and `SHA256SUMS`, state the archive SHA-256 in the release
+notes, and tag the release (for example `v23.2-pearl-neko-20261228`). See
+`release/README.md` for hashes and flashing notes, and `release/fastboot/` for
+the package scripts and README.
 
 Before a public release:
 
@@ -44,5 +57,5 @@ Before a public release:
 3. Review `README.md`, `NOTICE.md`, and `porting/TEST-RECORD.md` for accuracy.
 4. Check that no device serial, personal path, keybox, signing key, or
    third-party APK is present.
-5. Tag the release (for example `v23.2-pearl-neko-20261226`) and attach the
-   assets and checksums.
+5. Tag the release (for example `v23.2-pearl-neko-20261228`) and attach the
+   fastboot archive and checksums.

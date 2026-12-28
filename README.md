@@ -56,9 +56,11 @@ The full evidence, including failures and intermediate bootloop debugging, is in
   helper's adb-root service is not started.
 - TEE `Generate` mode is a placeholder; a keybox is required to exercise the
   attestation chain. No keybox is included.
-- The base **20261226** OTA and image set do not contain the flashlight fix.
-  The fix was built as `system_ext.img` and must be flashed separately unless
-  a new full OTA is built.
+- The base **20261226** Recovery OTA and loose image set do not contain the
+  flashlight fix. The fix is included in the combined fastboot package
+  (`pearl-lineageos-23.2-neko-fastboot-20261228.tar.xz`, built from the
+  20261226 base images plus the 20261228 `system_ext.img`). A new Recovery OTA
+  containing the fix has not been built.
 - AGC/GCam extras have their own limitations. The 2023 community AGC 8.4 configs
   caused black preview on this Android 16 build, and its preview frame rate is
   worse than the stock camera. See
@@ -78,6 +80,7 @@ The full evidence, including failures and intermediate bootloop debugging, is in
 | `manifests/` | Local repo manifests for the pearl device trees and the mimalloc project |
 | `third_party/neko/` | Upstream Neko README/credits and GPLv3 license |
 | `release/` | Release-asset list and SHA-256 sums; binaries are not tracked in Git |
+| `release/fastboot/` | Fastboot package scripts, README, and per-image SHA-256 sums |
 | `LICENSE` | GPL-3.0 (matching the Neko patch license) |
 
 ## Building
@@ -165,13 +168,40 @@ generated for this snapshot.
 
 ## Releases and artifacts
 
-Large binaries are intentionally excluded from Git. The recommended release
-assets, their sizes, and SHA-256 sums are listed in
-[`release/README.md`](release/README.md). In summary:
+Large binaries are intentionally excluded from Git. The recommended release is
+a single **fastboot line-flash package** assembled from the verified images:
 
-- Base ROM: `lineage-23.2-20261226-UNOFFICIAL-pearl.zip` plus boot images.
-- Flashlight hotfix: `system_ext.img` built on 2026-12-28.
-- The base OTA does **not** include the flashlight fix.
+- `pearl-lineageos-23.2-neko-fastboot-20261228.tar.xz` — contains the 14
+  images (`boot`, `vendor_boot`, `dtbo`, `vbmeta`, `vbmeta_system`,
+  `vbmeta_vendor`, `super_empty`, `system`, `system_ext` with the 2026-12-28
+  flashlight fix, `product`, `vendor`, `odm`, `vendor_dlkm`, `odm_dlkm`),
+  `flash_all.sh`, `flash_all.bat`, a README, and `SHA256SUMS`.
+- This is a **fastboot/fastbootd** package, not a Recovery OTA or MiFlash
+  package. It requires an unlocked bootloader, Android SDK platform-tools
+  >= 34, and compatible stock firmware; firmware partitions are not included.
+- The base Recovery OTA `lineage-23.2-20261226-UNOFFICIAL-pearl.zip` remains
+  available as an optional recovery-flash artifact, but it does **not** include
+  the flashlight fix.
+
+Quick use (Linux/macOS; Windows uses `flash_all.bat`):
+
+```bash
+tar -xJf pearl-lineageos-23.2-neko-fastboot-20261228.tar.xz
+cd pearl-lineageos-23.2-neko-fastboot-20261228
+sha256sum -c SHA256SUMS
+./flash_all.sh          # keep user data
+# ./flash_all.sh --clean  # wipe data; then Factory data reset in recovery
+```
+
+The package scripts and README are tracked in
+[`release/fastboot/`](release/fastboot/README.md). Archive sizes, SHA-256 sums,
+flashing notes, and the reasons the fastboot images differ byte-wise from the
+Recovery OTA payload are documented in [`release/README.md`](release/README.md).
+
+> Status note: the 20261226 base images and the 20261228 flashlight
+> `system_ext.img` were each flashed and verified on the device. The combined
+> package is an assembly of those verified artifacts; its one-shot flash script
+> has not yet been run end-to-end on the device.
 
 ## Documentation
 

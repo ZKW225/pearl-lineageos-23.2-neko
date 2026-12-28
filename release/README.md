@@ -1,40 +1,88 @@
 # Release assets (not tracked in Git)
 
-The ROM binaries are not stored in Git. Local build outputs are kept under
-`~/android/patched-23.2-final/` and `~/android/patched-23.2-flashlight/` on the
-build host. This file records the assets that are suitable for a GitHub Release
-and their SHA-256 sums.
+The ROM binaries are not stored in Git. Release assets are staged outside the
+repository in `~/android/pearl-lineageos-23.2-neko-release/` on the build host.
+This file records the recommended assets, their SHA-256 sums, and flashing
+notes.
 
-## Recommended assets
+## Recommended release: one fastboot line-flash package
+
+| Asset | Size | SHA-256 |
+|---|---:|---|
+| `pearl-lineageos-23.2-neko-fastboot-20261228.tar.xz` | 1.60 GB | `e4afdf27ece2f23bab858a641c764a6c44f5a85a5d41dbed853e8b0ef5c3bd0d` |
+
+This single archive contains:
+
+- the verified 20261226 Neko base images: `boot`, `vendor_boot`, `dtbo`,
+  `vbmeta`, `vbmeta_system`, `vbmeta_vendor`, `super_empty`, `system`,
+  `product`, `vendor`, `odm`, `vendor_dlkm`, `odm_dlkm`;
+- the 20261228 flashlight fix `system_ext.img`;
+- `flash_all.sh` (Linux/macOS), `flash_all.bat` (Windows), `README.md`, and
+  `SHA256SUMS` for the package contents.
+
+It is a **fastboot/fastbootd** package, not a Recovery OTA or MiFlash package.
+Requirements: unlocked bootloader, Android SDK platform-tools >= 34, and
+compatible stock firmware (firmware partitions are not included). See
+`release/fastboot/README.md` for full instructions.
+
+Per-image and script SHA-256 sums are in `release/fastboot/SHA256SUMS` (and
+inside the archive as `SHA256SUMS`).
+
+Verify the downloaded archive before extracting:
+
+```bash
+sha256sum pearl-lineageos-23.2-neko-fastboot-20261228.tar.xz
+# expected: e4afdf27ece2f23bab858a641c764a6c44f5a85a5d41dbed853e8b0ef5c3bd0d
+```
+
+## Optional alternative: Recovery OTA
 
 | Asset | Size | SHA-256 |
 |---|---:|---|
 | `lineage-23.2-20261226-UNOFFICIAL-pearl.zip` | 1.8 GB | `de454fc604810c049541e7461be2cb9d6133c6fc7fc1a91061e0f45aeb938a0e` |
-| `boot.img` | 64 MB | `ee19324d9fddbc9a3973e3423f6c1ceeff31fef25411d40c12e35ca03e72682c` |
-| `vendor_boot.img` | 64 MB | `0bbfe9f082c46114b98e2d4593307934e308b4dd91a0501a2407af0ef7e707db` |
-| `dtbo.img` | 32 MB | `dbc8f42ed1cd6704521d609c5bfc3db71f28bc07a0a54ca8dd0e9aa40ee944c9` |
-| `vbmeta.img` | 64 KB | `9f89d46a26018c9b12fa13a7671bf8d33fb69d54916553d4555b926fbcf7b355` |
-| `super_empty.img` | 5.2 KB | `2e4244a42c25a6ad058e8a893c9e547261fac59adb0c1ebc6f84c7bd8b629027` |
-| `system_ext.img` (2026-12-28 flashlight hotfix) | 441 MB | `3f47a727f77d6b5d303ff3501239d61503272b8ea008e371c8efbbeb97b83a57` |
 
-The checksum file mirroring this table is `SHA256SUMS`.
+The base Recovery OTA can be installed with Lineage recovery. It does **not**
+include the 2026-12-28 flashlight fix. Either flash the 20261228 `system_ext.img`
+separately in fastbootd, or use the fastboot package above when you need the
+fix.
 
-## Important flashing notes
+## Loose images
 
-- The base **20261226** OTA and images **do not contain the 2026-12-28
-  flashlight fix**. The fix was built separately as `system_ext.img` and has
-  been flashed/tested on the device.
-- To reproduce the tested device state, flash the base 20261226 images (or OTA)
-  and then flash `system_ext.img` to the `system_ext` partition in fastbootd.
-- The `system_ext` hotfix was built with the correct
-  `lineage_pearl-trunk_staging-userdebug` target. Do not flash the experimental
-  `patched-23.2` images (the earlier static-libc bootloop build) or the
-  `patched-23.2-final` duplicate OTA copy.
-- The `super_empty.img` file is included for completeness; the final tested
-  flash pass did not run `wipe-super`.
-- A full OTA containing both the Neko features and the flashlight fix has not
-  been generated for this snapshot. Rebuilding with the included flashlight
-  patch will produce one.
+The loose `boot.img`, `vendor_boot.img`, `dtbo.img`, `vbmeta.img`,
+`super_empty.img`, and 20261228 `system_ext.img` files are the inputs to the
+fastboot package and are included inside the archive. They do not need to be
+uploaded as separate release assets unless you want to offer individual images
+(for example the `system_ext` hotfix alone for existing 20261226 users). They
+are listed in the top-level `SHA256SUMS` so the staged release folder can be
+verified as a whole.
+
+## Flashing notes
+
+- **Fastboot package**: extract the archive, verify with
+  `sha256sum -c SHA256SUMS`, boot the phone into fastboot, then run
+  `./flash_all.sh` (keep data) or `./flash_all.sh --clean` (erase data, then
+  choose Factory data reset in Lineage recovery). Windows uses
+  `flash_all.bat` with the same flags.
+- **`system_ext` hotfix alone** (existing 20261226 install): reboot to
+  fastbootd and run `fastboot flash system_ext system_ext.img`.
+- **Fastboot package vs Recovery OTA image bytes**: the fastboot package uses
+  the exact `out/target/product/pearl/*.img` images that were flashed and
+  verified on the device. The Recovery OTA payload was regenerated by the OTA
+  build from `target_files`, so its boot/system/etc. images differ byte-wise
+  from the out images (ramdisk build, ext4 UUIDs/AVB salt, and similar)
+  even though they originate from the same build and both boot. Do not expect
+  payload hashes to match the loose-image hashes.
+- `vbmeta.img` top-level flags are `3` (verity/verification disabled). The
+  script attempts to flash `vbmeta_system`/`vbmeta_vendor` and skips them if the
+  device GPT does not expose those partitions.
+- `fastboot wipe-super super_empty.img` resets the super logical-partition
+  metadata but **does not** erase `userdata`/`metadata`. `fastboot erase` alone
+  does not format them; a clean install needs Factory data reset in Lineage
+  recovery.
+- The 20261226 base images and the 20261228 `system_ext` were each flashed and
+  verified on the device. The combined package is an assembly of those verified
+  artifacts; its one-shot flash script has not yet been run end-to-end on the
+  device.
 
 ## Redistribution
 

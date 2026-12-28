@@ -359,3 +359,29 @@ Verification:
   restart: `LoadedSuccessfully(cameraId=0, defaultLevel=1, maxLevel=1)`.
 - User verified on 2026-12-28: the Quick Settings flashlight tile turns the
   LED on. After the test the repository state was `Binary(enabled=false)`.
+
+## Fastboot release package (2026-12-28)
+
+- Combined fastboot package assembled from the verified 20261226 base images
+  and the 20261228 flashlight `system_ext.img`:
+  `pearl-lineageos-23.2-neko-fastboot-20261228.tar.xz`.
+- Archive: 1,603,568,224 bytes; SHA-256
+  `e4afdf27ece2f23bab858a641c764a6c44f5a85a5d41dbed853e8b0ef5c3bd0d`.
+- Contents: `boot`, `vendor_boot`, `dtbo`, `vbmeta`, `vbmeta_system`,
+  `vbmeta_vendor`, `super_empty`, `system`, `system_ext` (20261228),
+  `product`, `vendor`, `odm`, `vendor_dlkm`, `odm_dlkm`; plus `flash_all.sh`,
+  `flash_all.bat`, README, and `SHA256SUMS`.
+- The archive was extracted and verified with `sha256sum -c SHA256SUMS`; all
+  14 images and 2 scripts matched their recorded hashes.
+- The flash script follows the build's `fastboot-info.txt` sequence with
+  `dtbo` added: bootloader stage `boot`, `vendor_boot`, `dtbo`, `vbmeta`, and
+  optional `vbmeta_system`/`vbmeta_vendor`; then `fastboot reboot fastboot`,
+  `wipe-super super_empty.img`, and the 7 logical partitions. `--clean` erases
+  `userdata`/`metadata` and reboots to recovery for Factory data reset; the
+  default keeps userdata.
+- The `out` images used here differ byte-wise from the Recovery OTA payload
+  (the OTA build regenerates images in `target_files`), but they come from the
+  same build and the base images / `system_ext` hotfix were separately flashed
+  and verified on the device. The one-shot script itself has not yet been run
+  end-to-end on the device.
+- Staged release folder: `~/android/pearl-lineageos-23.2-neko-release/`.
