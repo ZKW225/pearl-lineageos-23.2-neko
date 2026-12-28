@@ -90,6 +90,7 @@ The full evidence, including failures and intermediate bootloop debugging, is in
 | `third_party/neko/` | Upstream Neko README/credits and GPLv3 license |
 | `release/` | Release-asset list and SHA-256 sums; binaries are not tracked in Git |
 | `release/fastboot/` | Fastboot package scripts, README, and per-image SHA-256 sums |
+| `CONTRIBUTORS.md` | Project and upstream contributor credits |
 | `LICENSE` | GPL-3.0 (matching the Neko patch license) |
 
 ## Building
@@ -236,6 +237,8 @@ from the WeiguangTWK `patches_for_build_marble_AOSP` project (GPL-3.0); full
 upstream credits are preserved in
 [`third_party/neko/README.md`](third_party/neko/README.md). See
 [`NOTICE.md`](NOTICE.md) for third-party notices.
+
+Project contributors are listed in [`CONTRIBUTORS.md`](CONTRIBUTORS.md).
 
 The repository is distributed under **GPL-3.0**; see [`LICENSE`](LICENSE).
 No vendor blobs, ROM images, signing keys, keyboxes, or Google/third-party APKs
