@@ -40,15 +40,16 @@ Optional alternative (recovery/card flash, **no flashlight fix**):
 
 - `lineage-23.2-20261226-UNOFFICIAL-pearl.zip`
 
-The loose `boot.img` / `vendor_boot.img` / `dtbo.img` / `vbmeta.img` /
-`super_empty.img` / `system_ext.img` files are already inside the fastboot
-package and do not need to be uploaded separately unless you want to offer
-individual images (for example for the `system_ext` hotfix alone).
+The release folder intentionally contains only these two assets (plus
+`README.md` and `SHA256SUMS`). Loose images (`boot.img`, `vendor_boot.img`,
+`dtbo.img`, `vbmeta.img`, `super_empty.img`, `system_ext.img`) are not released
+separately; they are inside the fastboot package, and per-image hashes are in
+`release/fastboot/SHA256SUMS`.
 
-Upload the `.tar.xz` and `SHA256SUMS`, state the archive SHA-256 in the release
-notes, and tag the release (for example `v23.2-pearl-neko-20261228`). See
-`release/README.md` for hashes and flashing notes, and `release/fastboot/` for
-the package scripts and README.
+Upload the `.tar.xz`, the base Recovery OTA, and `SHA256SUMS`, state the archive
+SHA-256 in the release notes, and tag the release (for example
+`v23.2-pearl-neko-20261228`). See `release/README.md` for hashes and flashing
+notes, and `release/fastboot/` for the package scripts and README.
 
 Before a public release:
 

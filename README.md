@@ -46,6 +46,9 @@ Final patched build **23.2-20261226-UNOFFICIAL-pearl** plus the
 - Combined fastboot package keep-data script (`./flash_all.sh`) was run
   end-to-end on 2026-12-29: all images flashed, the device booted with data
   preserved, and the flashlight tile toggled the LED on/off after reboot.
+- `fastboot reboot recovery` from fastbootd was verified on 2026-12-29 to
+  enter Lineage recovery. Recovery ADB is `unauthorized` on this build, so
+  formatting data and rebooting from recovery are manual steps.
 - SIM1 registers on 5G NR_SA; IMS data-call/VoLTE and mobile-data behavior are
   not fully verified (IMS `SETUP_DATA_CALL` retries were observed).
 
@@ -59,8 +62,8 @@ The full evidence, including failures and intermediate bootloop debugging, is in
   helper's adb-root service is not started.
 - TEE `Generate` mode is a placeholder; a keybox is required to exercise the
   attestation chain. No keybox is included.
-- The base **20261226** Recovery OTA and loose image set do not contain the
-  flashlight fix. The fix is included in the combined fastboot package
+- The base **20261226** Recovery OTA does not contain the flashlight fix. The
+  fix is included in the combined fastboot package
   (`pearl-lineageos-23.2-neko-fastboot-20261228.tar.xz`, built from the
   20261226 base images plus the 20261228 `system_ext.img`). A new Recovery OTA
   containing the fix has not been built.
@@ -185,6 +188,8 @@ a single **fastboot line-flash package** assembled from the verified images:
 - The base Recovery OTA `lineage-23.2-20261226-UNOFFICIAL-pearl.zip` remains
   available as an optional recovery-flash artifact, but it does **not** include
   the flashlight fix.
+- No loose image files are released separately; they are inside the fastboot
+  archive (per-image hashes are in `release/fastboot/SHA256SUMS`).
 
 Quick use (Linux/macOS; Windows uses `flash_all.bat`):
 
@@ -204,10 +209,12 @@ Recovery OTA payload are documented in [`release/README.md`](release/README.md).
 > Status note (2026-12-29): the combined fastboot package's keep-data
 > `flash_all.sh` was executed end-to-end on the device: all images flashed,
 > the device booted with data preserved (same app count and `/sdcard`
-> contents), and the flashlight tile toggled the LED on/off after reboot. The
-> `--clean` mode has not been run as one shot; its separate
-> `erase userdata/metadata` + recovery Factory data reset steps were verified
-> earlier.
+> contents), and the flashlight tile toggled the LED on/off after reboot.
+> `fastboot reboot recovery` from fastbootd was verified to enter Lineage
+> recovery; recovery ADB is `unauthorized`, so formatting and rebooting inside
+> recovery are manual steps. The `--clean` mode has not been run as one shot;
+> its separate `erase userdata/metadata` + recovery Factory data reset steps
+> were verified earlier.
 
 ## Documentation
 

@@ -365,8 +365,8 @@ Verification:
 - Combined fastboot package assembled from the verified 20261226 base images
   and the 20261228 flashlight `system_ext.img`:
   `pearl-lineageos-23.2-neko-fastboot-20261228.tar.xz`.
-- Archive: 1,603,979,132 bytes; SHA-256
-  `d109d4b64cd5f65f4a753ff04c9b98c77d250234cdfc7caa0299663920c15db3`.
+- Archive: 1,603,790,428 bytes; SHA-256
+  `e12b2b9abe53fdd79232f2a15ee01b9dc6437d03c01f11a90f66e59d0ee4be00`.
 - Contents: `boot`, `vendor_boot`, `dtbo`, `vbmeta`, `vbmeta_system`,
   `vbmeta_vendor`, `super_empty`, `system`, `system_ext` (20261228),
   `product`, `vendor`, `odm`, `vendor_dlkm`, `odm_dlkm`; plus `flash_all.sh`,
@@ -413,3 +413,21 @@ the built package. Flash log: `porting/fastboot-flash-test-20261229.txt`.
 - The `--clean` mode (erase userdata/metadata + reboot to recovery for Factory
   data reset) was not run as one shot; its component steps were verified in the
   earlier hybrid boot test.
+- Release folder decision: only the fastboot archive and the base Recovery OTA
+  are staged for release; loose images are not released separately (they are
+  inside the fastboot archive). The staged folder passed `sha256sum -c`.
+
+### `fastboot reboot recovery` test (2026-12-29)
+
+- From fastbootd (`is-userspace: yes`), `fastboot reboot recovery` returned
+  `Rebooting into recovery OKAY` (RC 0).
+- fastboot devices disappeared; `adb devices` then showed the phone as
+  `unauthorized`, i.e. the recovery ADB interface was up but not authorized.
+  `adb reboot` failed with `error: device unauthorized`.
+- The user confirmed the Lineage recovery UI and chose "Reboot system now".
+  After rebooting, `sys.boot_completed=1`,
+  `ro.lineage.version=23.2-20261226-UNOFFICIAL-pearl`, app count (205),
+  `android_id`, and `/sdcard` were unchanged. No data wipe occurred.
+- Implication for `--clean`: the automatic recovery entry works on this device,
+  but the Factory data reset and reboot must be done manually in the recovery
+  UI; recovery ADB is not pre-authorized.

@@ -9,7 +9,7 @@ notes.
 
 | Asset | Size | SHA-256 |
 |---|---:|---|
-| `pearl-lineageos-23.2-neko-fastboot-20261228.tar.xz` | 1.60 GB | `d109d4b64cd5f65f4a753ff04c9b98c77d250234cdfc7caa0299663920c15db3` |
+| `pearl-lineageos-23.2-neko-fastboot-20261228.tar.xz` | 1.60 GB | `e12b2b9abe53fdd79232f2a15ee01b9dc6437d03c01f11a90f66e59d0ee4be00` |
 
 This single archive contains:
 
@@ -32,7 +32,7 @@ Verify the downloaded archive before extracting:
 
 ```bash
 sha256sum pearl-lineageos-23.2-neko-fastboot-20261228.tar.xz
-# expected: d109d4b64cd5f65f4a753ff04c9b98c77d250234cdfc7caa0299663920c15db3
+# expected: e12b2b9abe53fdd79232f2a15ee01b9dc6437d03c01f11a90f66e59d0ee4be00
 ```
 
 ## Optional alternative: Recovery OTA
@@ -48,13 +48,13 @@ fix.
 
 ## Loose images
 
-The loose `boot.img`, `vendor_boot.img`, `dtbo.img`, `vbmeta.img`,
-`super_empty.img`, and 20261228 `system_ext.img` files are the inputs to the
-fastboot package and are included inside the archive. They do not need to be
-uploaded as separate release assets unless you want to offer individual images
-(for example the `system_ext` hotfix alone for existing 20261226 users). They
-are listed in the top-level `SHA256SUMS` so the staged release folder can be
-verified as a whole.
+Loose image files are **not** released separately. The 14 images (`boot`,
+`vendor_boot`, `dtbo`, `vbmeta`, `vbmeta_system`, `vbmeta_vendor`,
+`super_empty`, `system`, `system_ext`, `product`, `vendor`, `odm`,
+`vendor_dlkm`, `odm_dlkm`) are inside the fastboot archive; their per-image
+SHA-256 sums are in `release/fastboot/SHA256SUMS`. The release folder therefore
+contains only the fastboot archive and the optional base Recovery OTA (plus
+`README.md` and `SHA256SUMS`).
 
 ## Flashing notes
 
@@ -71,7 +71,7 @@ verified as a whole.
   build from `target_files`, so its boot/system/etc. images differ byte-wise
   from the out images (ramdisk build, ext4 UUIDs/AVB salt, and similar)
   even though they originate from the same build and both boot. Do not expect
-  payload hashes to match the loose-image hashes.
+  payload hashes to match the per-image hashes in `release/fastboot/SHA256SUMS`.
 - `vbmeta.img` top-level flags are `3` (verity/verification disabled). The
   script attempts to flash `vbmeta_system`/`vbmeta_vendor` and skips them if the
   device GPT does not expose those partitions.
@@ -85,9 +85,11 @@ verified as a whole.
   (skipped with a warning as designed), the device booted to
   `sys.boot_completed=1`, user data was preserved (same app count,
   `android_id`, and `/sdcard` contents), and the flashlight tile toggled the
-  LED on/off after reboot. The `--clean` mode has not been run as one shot; its
-  separate `erase userdata/metadata` + recovery Factory data reset steps were
-  verified earlier.
+  LED on/off after reboot. `fastboot reboot recovery` from fastbootd was also
+  verified to enter Lineage recovery; recovery ADB is `unauthorized` on this
+  build, so formatting data and rebooting inside recovery are manual steps (the
+  recovery menu offers "Enable ADB" on userdebug builds). The `--clean` mode has
+  not been run as one shot.
 
 ## Redistribution
 
